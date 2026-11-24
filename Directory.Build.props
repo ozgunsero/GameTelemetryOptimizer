@@ -31,6 +31,12 @@
     <LangVersion>14.0</LangVersion>
     <Product>Game Telemetry &amp; Background Optimizer</Product>
     <Version>0.2.0</Version>
+    <!-- Ürün sürümü düz "0.2.0" görünsün (git commit özeti eklenmesin). -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Company>ŞERO Teknoloji</Company>
+    <Authors>ŞERO Teknoloji</Authors>
+    <Copyright>Copyright © 2026 ŞERO Teknoloji</Copyright>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <SatelliteResourceLanguages>tr;en</SatelliteResourceLanguages>

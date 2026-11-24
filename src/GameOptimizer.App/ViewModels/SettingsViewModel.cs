@@ -7,7 +7,6 @@ using GameOptimizer.Application;
 using GameOptimizer.Core.Abstractions;
 using GameOptimizer.Core.Catalog;
 using GameOptimizer.Core.Models;
-using GameOptimizer.Infrastructure.Persistence;
 
 namespace GameOptimizer.App.ViewModels;
 
@@ -39,31 +38,14 @@ public sealed partial class SettingsViewModel : ObservableObject
     private bool _isAdvancedModeEnabled;
     private bool _toggleInProgress;
 
-    public SettingsViewModel(ISettingsStore store, IDialogService dialogs, OptimizationEngine engine, IAppLogger log, AppPaths paths)
+    public SettingsViewModel(ISettingsStore store, IDialogService dialogs, OptimizationEngine engine, IAppLogger log)
     {
         _store = store;
         _dialogs = dialogs;
         _engine = engine;
         _log = log;
         _ui = SynchronizationContext.Current;
-        DataDirectory = paths.Root;
         Reload();
-    }
-
-    // ===================================================================== hakkında
-
-    public RuntimeSupportInfo Runtime { get; } = RuntimeSupport.Current();
-    public string DataDirectory { get; }
-    public string AppVersion { get; } =
-        typeof(SettingsViewModel).Assembly.GetName().Version?.ToString(3) ?? "?";
-
-    [RelayCommand]
-    private void OpenDataDirectory()
-    {
-        var explorer = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
-        var psi = new System.Diagnostics.ProcessStartInfo(explorer) { UseShellExecute = false };
-        psi.ArgumentList.Add(DataDirectory);
-        System.Diagnostics.Process.Start(psi)?.Dispose();
     }
 
     /// <summary>Ayarlar değiştiğinde (ör. coordinator yeniden başlatılmalı) tetiklenir.</summary>

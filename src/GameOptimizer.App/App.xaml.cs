@@ -161,6 +161,7 @@ public partial class App : System.Windows.Application
 
         s.AddSingleton<SettingsViewModel>();
         s.AddSingleton<GeneralOptimizationViewModel>();
+        s.AddSingleton<AboutViewModel>();
         s.AddSingleton<MainViewModel>();
         s.AddSingleton<GameLibraryViewModel>();
 
@@ -169,6 +170,7 @@ public partial class App : System.Windows.Application
         s.AddSingleton<ProfilesPage>();
         s.AddSingleton<ActivityPage>();
         s.AddSingleton<SettingsPage>();
+        s.AddSingleton<AboutPage>();
         s.AddSingleton<MainWindow>();
 
         return s.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });

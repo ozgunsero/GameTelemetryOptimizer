@@ -183,3 +183,12 @@ dotnet publish src/GameOptimizer.App -f net10.0-windows -r win-x64 --self-contai
   `ApplyFailed` olur ve hiçbir şey değişmez.
 - Anti-cheat korumalı oyunlar öncelik/affinity değişikliğini reddedebilir; uygulama bunu zorlamaz.
 - Online oyunlarda analitik engelleme yayıncının hizmet koşullarıyla çelişebilir — sorumluluk kullanıcıdadır.
+
+## Lisans
+
+Copyright © 2026 **ŞERO Teknoloji**. [Apache License 2.0](LICENSE) ile lisanslanmıştır — ayrıntılar için [NOTICE](NOTICE).
+
+Kullanılan üçüncü taraf bileşenler (WPF-UI, CommunityToolkit.Mvvm, Microsoft.Extensions.DependencyInjection,
+System.ServiceProcess.ServiceController, .NET Runtime) MIT lisanslıdır; tam liste, telif satırları ve lisans metinleri
+[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) dosyasındadır. Bu üç dosya dağıtım paketine de eklenir ve
+uygulamadaki **Hakkında** sayfasında ayrı sekmelerde gösterilir.

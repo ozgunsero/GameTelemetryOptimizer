@@ -8,6 +8,7 @@
     <RootNamespace>GameOptimizer.App</RootNamespace>
     <AssemblyName>GameTelemetryOptimizer</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <!--
       Major: net10 derlemesi önce .NET 10 runtime'ında çalışır; .NET 10 kaldırılırsa otomatik olarak
       bir sonraki ana sürüme (.NET 11) geçer. Desteği bitmiş eski sürümlere asla inmez.
@@ -20,6 +21,22 @@
     <PackageReference Include="WPF-UI" />
     <PackageReference Include="WPF-UI.DependencyInjection" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <!-- Logo / ikon: WPF kaynakları (pack://application:,,,/Assets/...) -->
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\app-icon-32.png" />
+    <Resource Include="Assets\app-icon-64.png" />
+    <Resource Include="Assets\logo-banner.png" />
+    <None Include="Assets\app-icon-512.png" />
+  </ItemGroup>
+
+  <!-- Lisans dosyaları: hem çıktıya/dağıtıma kopyalanır hem de Hakkında sayfasında gösterilir. -->
+  <ItemGroup>
+    <Content Include="..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\NOTICE" Link="NOTICE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

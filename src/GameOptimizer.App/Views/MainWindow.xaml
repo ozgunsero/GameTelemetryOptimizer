@@ -9,6 +9,7 @@
                  mc:Ignorable="d"
                  d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
                  Title="Game Telemetry Optimizer"
+                 Icon="pack://application:,,,/Assets/app.ico"
                  Width="1320" Height="860" MinWidth="1000" MinHeight="640"
                  ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="Mica"
@@ -23,7 +24,7 @@
 
         <ui:TitleBar x:Name="AppTitleBar" Grid.Row="0" Title="Game Telemetry Optimizer">
             <ui:TitleBar.Icon>
-                <ui:SymbolIcon Symbol="ShieldCheckmark24" />
+                <ui:ImageIcon Source="pack://application:,,,/Assets/app-icon-32.png" Width="18" Height="18" />
             </ui:TitleBar.Icon>
             <ui:TitleBar.TrailingContent>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
@@ -87,6 +88,11 @@
                 </ui:NavigationViewItem>
             </ui:NavigationView.MenuItems>
             <ui:NavigationView.FooterMenuItems>
+                <ui:NavigationViewItem Content="Hakkında" TargetPageType="{x:Type pages:AboutPage}">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Symbol="Info24" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
                 <ui:NavigationViewItem Content="Ayarlar" TargetPageType="{x:Type pages:SettingsPage}">
                     <ui:NavigationViewItem.Icon>
                         <ui:SymbolIcon Symbol="Settings24" />

@@ -113,24 +113,8 @@
                 </ui:Card>
             </StackPanel>
 
-            <!-- ===== Hakkında ===== -->
-            <ui:Card Padding="20" Margin="0,0,0,12">
-                <StackPanel>
-                    <TextBlock Style="{StaticResource SectionTitle}" Text="Hakkında" />
-                    <TextBlock Style="{StaticResource Body}">
-                        <Run Text="Sürüm " /><Run Text="{Binding AppVersion, Mode=OneWay}" />
-                    </TextBlock>
-                    <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" Text="{Binding Runtime, Mode=OneWay}" />
-                    <DockPanel Margin="0,12,0,0">
-                        <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Klasörü Aç" Icon="{ui:SymbolIcon FolderOpen24}"
-                                   Command="{Binding OpenDataDirectoryCommand}" />
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource Body}" Text="Yedek ve veri klasörü" />
-                            <TextBlock Style="{StaticResource Caption}" Text="{Binding DataDirectory}" />
-                        </StackPanel>
-                    </DockPanel>
-                </StackPanel>
-            </ui:Card>
+            <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0"
+                       Text="Sürüm, lisans ve veri klasörü bilgileri sol menünün altındaki Hakkında sayfasındadır." />
         </StackPanel>
     </ui:DynamicScrollViewer>
 </Page>
