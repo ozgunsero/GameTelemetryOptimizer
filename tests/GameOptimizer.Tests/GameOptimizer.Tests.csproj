@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Yönetici yetkisi GEREKTİRMEYEN birim testleri: INI düzenleyici, güvenlik koruması, yedekleme/geri alma. -->
+  <PropertyGroup>
+    <TargetFrameworks>$(GtoWindowsTargetFrameworks)</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GameOptimizer.Core\GameOptimizer.Core.csproj" />
+    <ProjectReference Include="..\..\src\GameOptimizer.Infrastructure\GameOptimizer.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\GameOptimizer.Application\GameOptimizer.Application.csproj" />
+  </ItemGroup>
+
+</Project>

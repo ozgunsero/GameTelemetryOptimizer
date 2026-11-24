@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Saf domain katmanı: platform bağımsız modeller, sözleşmeler (interface) ve güvenlik kuralları. -->
+  <PropertyGroup>
+    <TargetFrameworks>$(GtoTargetFrameworks)</TargetFrameworks>
+    <RootNamespace>GameOptimizer.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="GameOptimizer.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sunum katmanı: WPF + MVVM (CommunityToolkit.Mvvm), DI kompozisyon kökü. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworks>$(GtoWindowsTargetFrameworks)</TargetFrameworks>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>GameOptimizer.App</RootNamespace>
+    <AssemblyName>GameTelemetryOptimizer</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!--
+      Major: net10 derlemesi önce .NET 10 runtime'ında çalışır; .NET 10 kaldırılırsa otomatik olarak
+      bir sonraki ana sürüme (.NET 11) geçer. Desteği bitmiş eski sürümlere asla inmez.
+    -->
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="WPF-UI" />
+    <PackageReference Include="WPF-UI.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GameOptimizer.Core\GameOptimizer.Core.csproj" />
+    <ProjectReference Include="..\GameOptimizer.Application\GameOptimizer.Application.csproj" />
+    <ProjectReference Include="..\GameOptimizer.Infrastructure\GameOptimizer.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

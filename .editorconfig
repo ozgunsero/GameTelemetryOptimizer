@@ -1,0 +1,17 @@
+root = true
+
+[*.cs]
+# Analiz düzeyi: latest-recommended (Directory.Build.props). Aşağıdakiler bu proje için bilinçli olarak kapatıldı:
+
+# CA1716: VB/F# anahtar sözcükleriyle (Stop, Error) çakışma — kütüphane yalnızca C#'tan kullanılıyor.
+dotnet_diagnostic.CA1716.severity = none
+# CA1305: UI ve günlük metinleri bilinçli olarak kullanıcının kültüründe (tr-TR) biçimlenir.
+# Diske yazılan sayısal değerler kodda açıkça InvariantCulture ile yazılır.
+dotnet_diagnostic.CA1305.severity = none
+# CA1822 / CA1859: WPF bağlaması örnek üyesi ister; arabirim dönüş türleri bilinçli seçildi.
+dotnet_diagnostic.CA1822.severity = none
+dotnet_diagnostic.CA1859.severity = none
+
+[tests/**.cs]
+# CA1707: Test adlarında alt çizgi okunabilirlik içindir.
+dotnet_diagnostic.CA1707.severity = none

@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Altyapı katmanı: Windows'un resmi yönetim arayüzleri (SCM, schtasks, netsh, powercfg, logman, Registry, hosts). -->
+  <PropertyGroup>
+    <TargetFrameworks>$(GtoWindowsTargetFrameworks)</TargetFrameworks>
+    <RootNamespace>GameOptimizer.Infrastructure</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.ServiceProcess.ServiceController" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GameOptimizer.Core\GameOptimizer.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="GameOptimizer.Tests" />
+  </ItemGroup>
+
+</Project>

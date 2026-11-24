@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Uygulama katmanı: OptimizationEngine, oyun oturumu orkestrasyonu. Yalnızca Core sözleşmelerine bağlıdır. -->
+  <PropertyGroup>
+    <TargetFrameworks>$(GtoTargetFrameworks)</TargetFrameworks>
+    <RootNamespace>GameOptimizer.Application</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GameOptimizer.Core\GameOptimizer.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,40 @@
+<Project>
+  <!--
+    Hedef çerçeveler (sistem taraması, 2026-11-24):
+      Kurulu runtime'lar : .NET 8.0.34, 9.0.23, 10.0.15, 11.0.0 (Microsoft.WindowsDesktop.App, x64 + x86)
+      Kurulu SDK'lar     : 10.0.404, 11.0.100
+      Destek durumu      : .NET 8 (LTS) ve .NET 9 (STS) 10 Kasım 2026'da desteği bitti → HEDEFLENMEZ.
+                           .NET 10 (LTS) ve .NET 11 (STS) 14 Kasım 2028'e kadar destekli → HEDEFLENİR.
+
+    net10.0 her zaman derlenir (birincil, LTS). net11.0 yalnızca .NET 11 SDK'sı varsa eklenir;
+    böylece yalnızca SDK 10 bulunan bir makinede de çözüm derlenebilir.
+    Tek hedef için: dotnet build -p:GtoSingleTarget=net11.0
+  -->
+  <PropertyGroup>
+    <GtoHasNet11Sdk>false</GtoHasNet11Sdk>
+    <GtoHasNet11Sdk Condition="'$(NETCoreSdkVersion)' != '' and $([MSBuild]::VersionGreaterThanOrEquals('$(NETCoreSdkVersion)', '11.0.100'))">true</GtoHasNet11Sdk>
+
+    <!-- Not: listeler açıkça yazılır; property fonksiyonları (Replace) ';' karakterini kaçışlı döndürür. -->
+    <GtoTargetFrameworks>net10.0</GtoTargetFrameworks>
+    <GtoWindowsTargetFrameworks>net10.0-windows</GtoWindowsTargetFrameworks>
+    <GtoTargetFrameworks Condition="'$(GtoHasNet11Sdk)' == 'true'">net10.0;net11.0</GtoTargetFrameworks>
+    <GtoWindowsTargetFrameworks Condition="'$(GtoHasNet11Sdk)' == 'true'">net10.0-windows;net11.0-windows</GtoWindowsTargetFrameworks>
+
+    <GtoTargetFrameworks Condition="'$(GtoSingleTarget)' != ''">$(GtoSingleTarget)</GtoTargetFrameworks>
+    <GtoWindowsTargetFrameworks Condition="'$(GtoSingleTarget)' != ''">$(GtoSingleTarget)-windows</GtoWindowsTargetFrameworks>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- En düşük hedef net10.0 → C# 14. Her iki hedefte aynı dil sürümü kullanılsın diye sabitlenir. -->
+    <LangVersion>14.0</LangVersion>
+    <Product>Game Telemetry &amp; Background Optimizer</Product>
+    <Version>0.2.0</Version>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <SatelliteResourceLanguages>tr;en</SatelliteResourceLanguages>
+    <!-- Paket güvenlik açığı denetimi (NuGetAudit) geçişli bağımlılıkları da kapsasın. -->
+    <NuGetAuditMode>all</NuGetAuditMode>
+  </PropertyGroup>
+</Project>
