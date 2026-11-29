@@ -12,6 +12,9 @@ public sealed class AppSettings
 
     public bool AutoApplyProfiles { get; set; } = true;
 
+    /// <summary>Açılışta GitHub'dan yeni sürümü denetle ve varsa kendiliğinden yükle.</summary>
+    public bool AutoUpdate { get; set; } = true;
+
     /// <summary>Kütüphanede oyun görsellerini (Steam kapakları, logolar, exe ikonları) göster.</summary>
     public bool ShowGameArtwork { get; set; } = true;
     public int WatchIntervalMs { get; set; } = 2000;

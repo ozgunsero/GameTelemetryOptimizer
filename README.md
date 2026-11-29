@@ -130,6 +130,23 @@ yamaları etkilenmez. Tekrar uygulamak yalnızca henüz değişmemiş öğeleri 
 Kayıt Defteri ayarları yalnızca `KnownTargets.RegistryTweaks` kataloğundan yazılabilir; orijinal değer, türü ve
 anahtarın var olup olmadığı yedeklenir. HKCU ayarları uygulamayı yükselten kullanıcı hesabına yazılır.
 
+## Otomatik güncelleme (GitHub Releases)
+
+Tek dosyalık exe'yi istediğiniz yere (ör. masaüstü) koyun; sonraki sürümler kendiliğinden gelir:
+
+1. Açılışta (Ayarlar › Güncellemeler › *Güncellemeleri otomatik yükle* açıksa) `api.github.com` üzerinden bu deponun
+   son Release'i sorgulanır. Kişisel veri gönderilmez; yalnızca genel bir User-Agent kullanılır.
+2. Daha yeni bir sürüm varsa `GameTelemetryOptimizer-v<sürüm>-win-x64.exe` indirilir ve şunlar doğrulanır:
+   GitHub'ın verdiği **SHA-256 özeti**, dosya boyutu, PE imzası (`MZ`) ve dosyanın içindeki ürün sürümünün Release
+   etiketiyle eşleşmesi. Yalnızca HTTPS ve GitHub alan adları kabul edilir; taslak ve ön sürümler yok sayılır.
+3. Çalışan exe `.old` olarak yeniden adlandırılır, yenisi **aynı yere aynı adla** konur (kısayollar bozulmaz) ve
+   uygulama yeni sürümle yeniden başlar. Bir adım başarısız olursa eski dosya geri konur; `.old` sonraki açılışta silinir.
+4. İzlenen bir oyun oturumu varken güncelleme yapılmaz (uygulanan ayarların geri alınması yarıda kalmasın diye).
+
+Elle denetleme: **Hakkında › Güncellemeler › Denetle**. Geliştirme derlemeleri (`dotnet run`, çok dosyalı çıktı)
+kendini güncellemez. Yeni sürüm yayınlamak için `Directory.Build.props` içindeki `Version` artırılır,
+`.\build-release.ps1` çalıştırılır ve exe `v<sürüm>` etiketli bir GitHub Release'e eklenir.
+
 ## Arayüz
 
 Windows 11 Fluent tasarımı ([WPF-UI](https://github.com/lepoco/wpfui)): Mica arka plan, NavigationView, kartlar,

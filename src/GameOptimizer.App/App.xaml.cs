@@ -22,6 +22,7 @@ using GameOptimizer.Infrastructure.Processes;
 using GameOptimizer.Infrastructure.Services;
 using GameOptimizer.Infrastructure.SystemSettings;
 using GameOptimizer.Infrastructure.Tasks;
+using GameOptimizer.Infrastructure.Updates;
 using Microsoft.Extensions.DependencyInjection;
 using Wpf.Ui;
 using Wpf.Ui.DependencyInjection;
@@ -71,6 +72,9 @@ public partial class App : System.Windows.Application
         var dialogs = _services.GetRequiredService<IDialogService>();
         DispatcherUnhandledException += (_, args) => OnUnhandled(log, args);
 
+        // Önceki güncellemeden kalan ".old" exe'yi ve indirme artıklarını temizle.
+        _services.GetRequiredService<IUpdateService>().CleanupAfterUpdate();
+
         // Çalışılan .NET runtime'ının destek durumu (RollForward=Major ile farklı bir sürümde çalışıyor olabiliriz).
         var runtime = RuntimeSupport.Current();
         log.Info($"Runtime: {runtime}");
@@ -108,6 +112,16 @@ public partial class App : System.Windows.Application
         if (!IsUiPreview) _services.GetRequiredService<GameSessionCoordinator>().Start();
         log.Info($"Uygulama başladı. Mod: {_services.GetRequiredService<ISettingsStore>().Current.CurrentMode}" +
                  (IsUiPreview ? " (ARAYÜZ ÖNİZLEME — sistem değişikliği yapılmaz)" : ""));
+
+        // 5) Güncelleme: yeni sürümle yeniden başladıysak bildir; ardından arka planda denetle.
+        var updates = _services.GetRequiredService<UpdateViewModel>();
+        var fromIndex = Array.IndexOf(e.Args, "--updated-from");
+        if (fromIndex >= 0)
+        {
+            var from = fromIndex + 1 < e.Args.Length ? "v" + e.Args[fromIndex + 1] : "önceki sürüm";
+            dialogs.Notify("Güncellendi", $"{from} → {updates.CurrentVersion}", NotifyKind.Success);
+        }
+        _ = updates.StartupCheckAsync();
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -131,6 +145,7 @@ public partial class App : System.Windows.Application
         s.AddSingleton<ITelemetryRuleRepository, JsonTelemetryRuleRepository>();
         s.AddSingleton<IGameLibraryScanner, GameLibraryScanner>();
         s.AddSingleton<IGameArtworkProvider, GameArtworkProvider>();
+        s.AddSingleton<IUpdateService, GitHubUpdateService>();
 
         // Yedekleme: geri yükleyiciler tembel çözülür (tweaker'lar da IStateBackupManager'a bağımlı → döngü yok).
         s.AddSingleton<Func<IEnumerable<IStateRestorer>>>(sp => () => sp.GetServices<IStateRestorer>());
@@ -163,6 +178,7 @@ public partial class App : System.Windows.Application
         s.AddSingleton<SettingsViewModel>();
         s.AddSingleton<GeneralOptimizationViewModel>();
         s.AddSingleton<AboutViewModel>();
+        s.AddSingleton<UpdateViewModel>();
         s.AddSingleton<MainViewModel>();
         s.AddSingleton<GameLibraryViewModel>();
 

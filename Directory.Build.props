@@ -30,8 +30,8 @@
     <!-- En düşük hedef net10.0 → C# 14. Her iki hedefte aynı dil sürümü kullanılsın diye sabitlenir. -->
     <LangVersion>14.0</LangVersion>
     <Product>Game Telemetry &amp; Background Optimizer</Product>
-    <Version>0.2.0</Version>
-    <!-- Ürün sürümü düz "0.2.0" görünsün (git commit özeti eklenmesin). -->
+    <Version>0.3.0</Version>
+    <!-- Ürün sürümü düz "x.y.z" görünsün (git commit özeti eklenmesin). Güncelleyici bunu Release etiketiyle karşılaştırır. -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Company>ŞERO Teknoloji</Company>
     <Authors>ŞERO Teknoloji</Authors>

@@ -32,6 +32,20 @@
                                  AutomationProperties.Name="Oyun görsellerini göster" />
             </ui:CardControl>
 
+            <!-- ============ Güncellemeler ============ -->
+            <TextBlock Style="{StaticResource GroupHeader}" Text="Güncellemeler" />
+            <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon ArrowDownload24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SettingTitle}" Text="Güncellemeleri otomatik yükle" />
+                        <TextBlock Style="{StaticResource SettingDescription}"
+                                   Text="Açılışta GitHub'daki son sürüme bakılır; yeni sürüm doğrulanıp exe'nin yerine konur ve uygulama yeniden başlar. Oyun açıkken güncellenmez." />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch Style="{StaticResource SettingToggle}" IsChecked="{Binding Updates.AutoUpdate}"
+                                 AutomationProperties.Name="Güncellemeleri otomatik yükle" />
+            </ui:CardControl>
+
             <!-- ============ Otomasyon ============ -->
             <TextBlock Style="{StaticResource GroupHeader}" Text="Otomasyon" />
             <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon PlayCircle24}">

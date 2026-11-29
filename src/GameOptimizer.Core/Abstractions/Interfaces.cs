@@ -149,6 +149,34 @@ public interface IGameArtworkProvider
     void ClearCustom(string sourceId);
 }
 
+/// <summary>
+/// GitHub Release'leri üzerinden kendini güncelleme. Yalnızca tek dosyalık (single-file) exe güncellenebilir;
+/// indirilen dosya, GitHub'ın verdiği SHA-256 özetiyle doğrulanmadan hiçbir şey değiştirilmez.
+/// </summary>
+public interface IUpdateService
+{
+    Version CurrentVersion { get; }
+    string ReleasesPageUrl { get; }
+
+    /// <summary>Bu çalıştırma kendini güncelleyebilir mi? Değilse <see cref="SelfUpdateBlockReason"/> nedenini söyler.</summary>
+    bool CanSelfUpdate { get; }
+    string? SelfUpdateBlockReason { get; }
+
+    Task<UpdateCheckResult> CheckAsync(CancellationToken ct = default);
+
+    /// <summary>Yeni exe'yi indirir, boyutunu ve SHA-256 özetini doğrular; doğrulanmış dosyanın yolunu döndürür.</summary>
+    Task<string> DownloadAsync(UpdateInfo update, IProgress<double>? progress = null, CancellationToken ct = default);
+
+    /// <summary>
+    /// Çalışan exe'yi doğrulanmış yeni dosyayla değiştirir (eski dosya ".old" olarak yeniden adlandırılır).
+    /// Hata olursa eski dosya geri konur. Döndürülen yol yeniden başlatılacak exe'dir.
+    /// </summary>
+    string ReplaceRunningExecutable(string verifiedNewExe);
+
+    /// <summary>Önceki güncellemeden kalan ".old" dosyasını ve indirme artıklarını temizler.</summary>
+    void CleanupAfterUpdate();
+}
+
 public interface IGameLibraryScanner
 {
     /// <summary>Steam, Epic, GOG ve Ubisoft kütüphanelerindeki kurulu oyunları bulur.</summary>

@@ -38,8 +38,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     private bool _isAdvancedModeEnabled;
     private bool _toggleInProgress;
 
-    public SettingsViewModel(ISettingsStore store, IDialogService dialogs, OptimizationEngine engine, IAppLogger log)
+    public SettingsViewModel(ISettingsStore store, IDialogService dialogs, OptimizationEngine engine, IAppLogger log,
+        UpdateViewModel updates)
     {
+        Updates = updates;
         _store = store;
         _dialogs = dialogs;
         _engine = engine;
@@ -150,6 +152,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     // ===================================================================== genel ayarlar
 
     [ObservableProperty] private bool _autoApplyProfiles;
+
+    public UpdateViewModel Updates { get; }
 
     /// <summary>Oyun görsellerini göster. Görsel bir tercih olduğu için anında uygulanır ve kaydedilir.</summary>
     public bool ShowGameArtwork

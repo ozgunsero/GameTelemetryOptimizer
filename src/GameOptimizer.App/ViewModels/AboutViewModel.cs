@@ -15,8 +15,9 @@ public sealed partial class AboutViewModel
 {
     private static readonly string BaseDir = AppContext.BaseDirectory;
 
-    public AboutViewModel(AppPaths paths)
+    public AboutViewModel(AppPaths paths, UpdateViewModel updates)
     {
+        Updates = updates;
         DataDirectory = paths.Root;
         var asm = typeof(AboutViewModel).Assembly;
         Version = asm.GetName().Version?.ToString(3) ?? "?";
@@ -27,6 +28,7 @@ public sealed partial class AboutViewModel
         ThirdPartyText = ReadText("THIRD-PARTY-NOTICES.txt");
     }
 
+    public UpdateViewModel Updates { get; }
     public string ProductName => "Game Telemetry & Background Optimizer";
     public string Version { get; }
     public string Copyright { get; }

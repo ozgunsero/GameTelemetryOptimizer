@@ -70,6 +70,31 @@
                             </Grid>
                         </ui:Card>
 
+                        <!-- Güncellemeler -->
+                        <ui:Card Padding="20" Margin="0,0,0,12" DataContext="{Binding Updates}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ui:Button Content="Sürüm notları" Icon="{ui:SymbolIcon Globe24}" Appearance="Transparent"
+                                                   Command="{Binding OpenReleasesPageCommand}" />
+                                        <ui:Button Content="Denetle" Icon="{ui:SymbolIcon ArrowSync24}" Margin="8,0,0,0"
+                                                   Command="{Binding CheckCommand}" />
+                                        <ui:Button Appearance="Primary" Margin="8,0,0,0" Icon="{ui:SymbolIcon ArrowDownload24}"
+                                                   Content="Güncelle ve yeniden başlat" Command="{Binding InstallCommand}"
+                                                   Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVisibility}}" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold">
+                                            <Run Text="Güncellemeler · kurulu " /><Run Text="{Binding CurrentVersion, Mode=OneWay}" />
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource Caption}" Text="{Binding StatusText}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <ProgressBar Margin="0,12,0,0" Height="4" Value="{Binding Progress}" Maximum="100"
+                                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                            </StackPanel>
+                        </ui:Card>
+
                         <ui:Card Padding="20" Margin="0,0,0,12">
                             <StackPanel>
                                 <DockPanel Margin="0,0,0,12">
