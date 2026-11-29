@@ -132,6 +132,39 @@ public sealed class UpdateServiceTests : IDisposable
         Assert.Throws<InvalidOperationException>(() => service.ReplaceRunningExecutable("y.exe"));
     }
 
+    /// <summary>
+    /// Gerçek GitHub'a karşı uçtan uca: kendini eski sürüm sanan bir "çalışan exe" kopyası son Release'i bulur,
+    /// indirir, doğrular ve kendi yerine koyar. Ağ gerektirir; normal turda çalışmaz:
+    ///   dotnet test --filter "Category=Network"
+    /// </summary>
+    [Fact]
+    [Trait("Category", "Network")]
+    public async Task End_to_end_update_from_real_github_release()
+    {
+        if (Environment.GetEnvironmentVariable("GTO_NETWORK_TESTS") != "1") return;
+
+        var runningExe = Path.Combine(_dir.Path, "Masaustu", "GameTelemetryOptimizer.exe");
+        Directory.CreateDirectory(Path.GetDirectoryName(runningExe)!);
+        await File.WriteAllTextAsync(runningExe, "eski sürüm yer tutucusu");
+
+        using var service = new GitHubUpdateService(new AppPaths(Path.Combine(_dir.Path, "data")), new NullLogger(),
+            new HttpClientHandler { AllowAutoRedirect = true }, runningExe, isSingleFile: true, new Version(0, 2, 9));
+
+        var check = await service.CheckAsync();
+        Assert.Equal(UpdateCheckStatus.UpdateAvailable, check.Status);
+
+        var downloaded = await service.DownloadAsync(check.Update!);
+        var exe = service.ReplaceRunningExecutable(downloaded);
+
+        Assert.Equal(runningExe, exe);
+        Assert.Equal(check.Update!.Version.ToString(3), System.Diagnostics.FileVersionInfo.GetVersionInfo(exe).ProductVersion);
+        Assert.Equal("eski sürüm yer tutucusu", await File.ReadAllTextAsync(exe + ".old"));
+
+        service.CleanupAfterUpdate();
+        Assert.False(File.Exists(exe + ".old"));
+        Assert.True(File.Exists(exe));
+    }
+
     private GitHubUpdateService Service(byte[] payload) =>
         new(new AppPaths(_dir.Path), new NullLogger(), new FakeHandler(payload), Path.Combine(_dir.Path, "x.exe"), true, Current);
 
