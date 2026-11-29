@@ -7,143 +7,263 @@
       xmlns:vm="clr-namespace:GameOptimizer.App.ViewModels"
       mc:Ignorable="d"
       d:DataContext="{d:DesignInstance Type=vm:GameLibraryViewModel}"
+      x:Name="Root"
+      ScrollViewer.CanContentScroll="True"
       Title="Oyun Kütüphanesi">
 
-    <Grid Margin="28,16,28,16">
+    <!--
+      Ana-ayrıntı düzeni: solda yoğun oyun listesi, sağda seçili oyunun ayrıntısı ve TEK birincil eylem.
+      (Önceki tasarımda her kartta tekrar eden 76 adet vurgu düğmesi vardı.)
+    -->
+    <Grid Margin="{StaticResource PagePadding}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <!-- Başlık -->
-        <StackPanel Grid.Row="0" Margin="0,0,0,12">
-            <TextBlock Style="{StaticResource PageTitle}" Text="Oyun Kütüphanesi" />
-            <TextBlock Style="{StaticResource Caption}" Text="{Binding Summary}" Margin="0,4,0,0" />
-        </StackPanel>
-
-        <!-- Mod bilgisi -->
-        <ui:InfoBar Grid.Row="1" Title="Optimize Et ve Başlat ne yapar?" Message="{Binding ModeMessage}"
-                    IsOpen="True" IsClosable="True" Severity="Informational" Margin="0,0,0,12" />
-
-        <!-- Araç çubuğu -->
-        <DockPanel Grid.Row="2" Margin="0,0,0,12" LastChildFill="False">
-            <ui:TextBox DockPanel.Dock="Left" Width="340" PlaceholderText="Oyun ara…" ClearButtonEnabled="True"
-                        Icon="{ui:SymbolIcon Search24}"
-                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
-            <ui:ProgressRing DockPanel.Dock="Left" IsIndeterminate="True" Width="22" Height="22" Margin="14,0,0,0"
-                             Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}" />
-            <ui:Button DockPanel.Dock="Right" Content="Genel Optimizasyon" Icon="{ui:SymbolIcon Gauge24}" Margin="8,0,0,0"
-                       Command="{Binding OpenGeneralOptimizationCommand}"
-                       ToolTip="Oyundan bağımsız, sistem geneli optimizasyon sayfasını aç" />
-            <ui:Button DockPanel.Dock="Right" Content="Exe ile Ekle" Icon="{ui:SymbolIcon Add24}" Margin="8,0,0,0"
-                       Command="{Binding AddManualCommand}"
-                       ToolTip="Kütüphanede görünmeyen bir oyunu .exe dosyasını seçerek ekleyin" />
-            <ui:Button DockPanel.Dock="Right" Content="Yeniden Tara" Icon="{ui:SymbolIcon ArrowSync24}"
-                       Command="{Binding ScanCommand}"
-                       ToolTip="Steam, Epic Games, GOG ve Ubisoft kütüphanelerini yeniden tara (salt-okunur)" />
+        <DockPanel Grid.Row="0" Margin="0,0,0,16" LastChildFill="True">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+                <ui:Button Content="Yeniden tara" Icon="{ui:SymbolIcon ArrowSync24}" Command="{Binding ScanCommand}"
+                           AutomationProperties.Name="Kütüphaneyi yeniden tara" />
+                <ui:Button Content="Exe ekle" Icon="{ui:SymbolIcon Add24}" Margin="8,0,0,0" Command="{Binding AddManualCommand}"
+                           ToolTip="Listede olmayan bir oyunu .exe dosyasını seçerek ekleyin" />
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Style="{StaticResource PageTitle}" Text="Oyunlar" />
+                <TextBlock Style="{StaticResource Caption}" Text="{Binding Summary}" Margin="0,4,0,0" />
+            </StackPanel>
         </DockPanel>
 
-        <!-- Boş durum -->
-        <StackPanel Grid.Row="3" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
-            <ui:SymbolIcon Symbol="Games24" FontSize="48" HorizontalAlignment="Center"
-                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
-            <TextBlock Style="{StaticResource Body}" Margin="0,12,0,0" HorizontalAlignment="Center"
-                       Text="Kurulu oyun bulunamadı." />
-            <TextBlock Style="{StaticResource Caption}" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="420"
-                       Text="Steam, Epic Games, GOG ve Ubisoft desteklenir. Diğer oyunları 'Exe ile Ekle' ile ekleyebilirsiniz." />
-        </StackPanel>
+        <!-- Arama -->
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" MinWidth="280" />
+                <ColumnDefinition Width="24" />
+                <ColumnDefinition Width="2*" MinWidth="340" />
+            </Grid.ColumnDefinitions>
+            <ui:TextBox PlaceholderText="Oyunlarda ara" ClearButtonEnabled="True" Icon="{ui:SymbolIcon Search24}"
+                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                        AutomationProperties.Name="Oyunlarda ara" />
+            <ui:ProgressRing Grid.Column="0" HorizontalAlignment="Right" Margin="0,0,44,0" IsIndeterminate="True" Width="18" Height="18"
+                             Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}" />
+            <!-- Renk açıklaması -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="14" Height="14" CornerRadius="3" BorderThickness="3,0,0,0"
+                        Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
+                        BorderBrush="{DynamicResource SystemFillColorCautionBrush}" />
+                <ui:SymbolIcon Symbol="Shield24" FontSize="14" Margin="8,0,4,0" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center"
+                           Text="Anti-cheat'li oyun — bu bileşenlere dokunulmaz" />
+            </StackPanel>
+        </Grid>
 
-        <!-- Oyun kartları -->
-        <ui:DynamicScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding GamesView}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="{x:Type vm:GameCardViewModel}">
-                        <ui:Card Width="316" Margin="0,0,12,12" Padding="16" VerticalAlignment="Stretch">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" MinWidth="280" />
+                <ColumnDefinition Width="24" />
+                <ColumnDefinition Width="2*" MinWidth="340" />
+            </Grid.ColumnDefinitions>
 
-                                <!-- Başlık satırı -->
-                                <Grid Grid.Row="0">
+            <!-- ============ Liste ============ -->
+            <Border Grid.Column="0" CornerRadius="8" BorderThickness="1"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                <Grid>
+                    <ui:ListView ItemsSource="{Binding GamesView}" SelectedItem="{Binding SelectedGame}"
+                             Background="Transparent" BorderThickness="0" Padding="4"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                             AutomationProperties.Name="Oyun listesi">
+                        <ui:ListView.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:GameCardViewModel}">
+                                <Grid Margin="0,2" AutomationProperties.Name="{Binding Name}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <Border Width="44" Height="44" CornerRadius="8" Background="{DynamicResource AccentFillColorDefaultBrush}">
-                                        <TextBlock Text="{Binding Initials}" FontSize="16" FontWeight="SemiBold"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                   Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                    <!-- Anti-cheat'li oyun: hafif uyarı zemini + sol şerit. Renk tek başına değil;
+                                         sağdaki kalkan ikonu ve anti-cheat adı aynı bilgiyi metinle de verir. -->
+                                    <Border Grid.ColumnSpan="3" Margin="-6,-3,-4,-3" CornerRadius="4" BorderThickness="3,0,0,0"
+                                            Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
+                                            BorderBrush="{DynamicResource SystemFillColorCautionBrush}"
+                                            Visibility="{Binding HasAntiCheat, Converter={StaticResource BoolToVisibility}}" />
+                                    <!-- Küçük kapak (Steam header 460x215 oranı); yoksa exe ikonu. Ayarlardan kapatılabilir. -->
+                                    <Border Width="80" Height="38" CornerRadius="4" Margin="0,0,12,0" ClipToBounds="True"
+                                            Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                                            Visibility="{Binding DataContext.Settings.ShowGameArtwork, ElementName=Root, Converter={StaticResource BoolToVisibility}}">
+                                        <Grid>
+                                            <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                                            <Image Source="{Binding Icon}" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality"
+                                                   Visibility="{Binding ShowIconFallback, Converter={StaticResource BoolToVisibility}}" />
+                                        </Grid>
                                     </Border>
-                                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                                                   ToolTip="{Binding Name}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                                        <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Caption}" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                        <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Caption}" TextWrapping="NoWrap" />
+                                    </StackPanel>
+                                    <!-- Durum: ikon + metin; renk tek başına anlam taşımaz -->
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,10,0"
+                                                    Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}">
+                                            <ui:SymbolIcon Symbol="PlayCircle24" Filled="True" FontSize="14"
+                                                           Foreground="{DynamicResource SystemFillColorSuccessBrush}" />
+                                            <TextBlock Text="Çalışıyor" Style="{StaticResource Caption}" Margin="4,0,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,10,0"
+                                                    Visibility="{Binding HasAntiCheat, Converter={StaticResource BoolToVisibility}}"
+                                                    ToolTip="Anti-cheat tespit edildi; bu bileşenlere dokunulmaz">
+                                            <ui:SymbolIcon Symbol="Shield24" FontSize="14"
+                                                           Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                                            <TextBlock Text="{Binding AntiCheatShort}" FontSize="12" FontWeight="SemiBold" Margin="4,0,0,0"
+                                                       VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal"
+                                                    Visibility="{Binding HasProfile, Converter={StaticResource BoolToVisibility}}">
+                                            <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="14"
+                                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                            <TextBlock Text="Profil" Style="{StaticResource Caption}" Margin="4,0,0,0" />
+                                        </StackPanel>
                                     </StackPanel>
                                 </Grid>
+                            </DataTemplate>
+                        </ui:ListView.ItemTemplate>
+                    </ui:ListView>
 
-                                <!-- Rozetler -->
-                                <WrapPanel Grid.Row="1" Margin="0,12,0,0" MinHeight="26">
-                                    <Border Style="{StaticResource Pill}" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
-                                            Visibility="{Binding HasAntiCheat, Converter={StaticResource BoolToVisibility}}"
-                                            ToolTip="Anti-cheat bileşenleri tespit edildi. Bu bileşenlere hiçbir koşulda dokunulmaz.">
-                                        <StackPanel Orientation="Horizontal">
-                                            <ui:SymbolIcon Symbol="Shield24" FontSize="12" Margin="0,0,4,0" />
-                                            <TextBlock Text="{Binding AntiCheatText}" FontSize="11" />
-                                        </StackPanel>
-                                    </Border>
-                                    <Border Style="{StaticResource Pill}" Background="{DynamicResource SystemFillColorSuccessBackgroundBrush}"
-                                            Visibility="{Binding HasProfile, Converter={StaticResource BoolToVisibility}}">
-                                        <TextBlock Text="Profil hazır" FontSize="11" />
-                                    </Border>
-                                    <Border Style="{StaticResource Pill}" Background="{DynamicResource SystemFillColorAttentionBrush}"
-                                            Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}">
-                                        <TextBlock Text="Optimize edildi · çalışıyor" FontSize="11"
-                                                   Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
-                                    </Border>
-                                    <Border Style="{StaticResource Pill}" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
-                                            Visibility="{Binding HelperText, Converter={StaticResource EmptyToCollapsed}}">
-                                        <TextBlock Text="{Binding HelperText}" FontSize="11" />
-                                    </Border>
-                                </WrapPanel>
+                    <!-- Arama sonucu yok -->
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24"
+                                Visibility="{Binding HasNoResults, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource Body}" HorizontalAlignment="Center" FontWeight="SemiBold" Text="Sonuç yok" />
+                        <TextBlock Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,4,0,0" Text="Farklı bir arama deneyin." />
+                    </StackPanel>
+                    <!-- Boş durum -->
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24"
+                                Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource Body}" HorizontalAlignment="Center" Text="Kurulu oyun bulunamadı" FontWeight="SemiBold" />
+                        <TextBlock Style="{StaticResource Caption}" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="320" Margin="0,4,0,12"
+                                   Text="Steam, Epic Games, GOG ve Ubisoft taranır. Başka bir oyunu .exe dosyasıyla ekleyebilirsiniz." />
+                        <ui:Button HorizontalAlignment="Center" Content="Exe ekle" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddManualCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
 
-                                <!-- Exe -->
-                                <TextBlock Grid.Row="2" Style="{StaticResource Caption}" Text="{Binding ExecutableText}"
-                                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding ExecutableText}"
-                                           Margin="0,4,0,12" />
+            <!-- ============ Ayrıntı ============ -->
+            <TextBlock Grid.Column="2" Style="{StaticResource Caption}" Margin="4,8,0,0" Text="Ayrıntıları görmek için bir oyun seçin."
+                       Visibility="{Binding HasSelection, Converter={StaticResource InverseBoolToVisibility}}" />
 
-                                <!-- Eylemler -->
-                                <Grid Grid.Row="3">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <ui:Button Grid.Column="0" Appearance="Primary" HorizontalAlignment="Stretch"
-                                               Content="Optimize Et ve Başlat" Icon="{ui:SymbolIcon Rocket24}"
-                                               IsEnabled="{Binding CanLaunch}"
-                                               Command="{Binding DataContext.OptimizeAndLaunchCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                               CommandParameter="{Binding}" />
-                                    <ui:Button Grid.Column="1" Margin="8,0,0,0" Icon="{ui:SymbolIcon Edit24}"
-                                               ToolTip="Profili düzenle"
-                                               Command="{Binding DataContext.EditProfileCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                               CommandParameter="{Binding}" />
-                                </Grid>
+            <ui:DynamicScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto"
+                                    Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel DataContext="{Binding SelectedGame}" Margin="0,0,4,0">
+                    <!-- Görsel alanı: Steam hero + saydam logo; yoksa kapak; o da yoksa exe ikonu -->
+                    <StackPanel Visibility="{Binding DataContext.Settings.ShowGameArtwork, ElementName=Root, Converter={StaticResource BoolToVisibility}}"
+                                Margin="0,0,0,16">
+                        <Border Height="172" CornerRadius="8" ClipToBounds="True"
+                                Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                                AutomationProperties.Name="{Binding ArtworkSourceText}">
+                            <Grid>
+                                <Image Source="{Binding Hero}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                                <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"
+                                       Visibility="{Binding HasHero, Converter={StaticResource InverseBoolToVisibility}}" />
+                                <Image Source="{Binding Logo}" MaxHeight="72" MaxWidth="260" Margin="16" Stretch="Uniform"
+                                       HorizontalAlignment="Left" VerticalAlignment="Bottom" RenderOptions.BitmapScalingMode="HighQuality" />
+                                <Image Source="{Binding Icon}" Width="64" Height="64" RenderOptions.BitmapScalingMode="HighQuality"
+                                       Visibility="{Binding ShowIconFallback, Converter={StaticResource BoolToVisibility}}" />
                             </Grid>
-                        </ui:Card>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ui:DynamicScrollViewer>
+                        </Border>
+                        <DockPanel Margin="0,8,0,0">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <ui:Button Content="Varsayılana dön" Appearance="Transparent" Padding="8,4" FontSize="12"
+                                           Icon="{ui:SymbolIcon ArrowReset24}"
+                                           Visibility="{Binding IsCustomArtwork, Converter={StaticResource BoolToVisibility}}"
+                                           Command="{Binding DataContext.ResetArtworkCommand, ElementName=Root}" CommandParameter="{Binding}" />
+                                <ui:Button Content="Görseli değiştir" Appearance="Transparent" Padding="8,4" FontSize="12"
+                                           Icon="{ui:SymbolIcon Image24}" Margin="4,0,0,0"
+                                           ToolTip="Yanlış veya eksik görseli bilgisayarınızdaki bir resimle değiştirin"
+                                           Command="{Binding DataContext.ChangeArtworkCommand, ElementName=Root}" CommandParameter="{Binding}" />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Caption}" Text="{Binding ArtworkSourceText}" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </StackPanel>
+
+                    <TextBlock Style="{StaticResource Subtitle}" Text="{Binding Name}" />
+                    <TextBlock Style="{StaticResource Caption}" Text="{Binding Subtitle}" Margin="0,4,0,16" />
+
+                    <!-- Tek birincil eylem -->
+                    <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon Rocket24}" Content="Optimize et ve başlat"
+                               HorizontalAlignment="Stretch" Padding="12,8" FontSize="14"
+                               IsEnabled="{Binding CanLaunch}"
+                               Command="{Binding DataContext.OptimizeAndLaunchCommand, ElementName=Root}" CommandParameter="{Binding}" />
+                    <ui:Button Content="Profili düzenle" Icon="{ui:SymbolIcon Edit24}" HorizontalAlignment="Stretch" Margin="0,8,0,0"
+                               Command="{Binding DataContext.EditProfileCommand, ElementName=Root}" CommandParameter="{Binding}" />
+
+                    <!-- Anti-cheat uyarısı (yalnızca gerektiğinde) -->
+                    <Border Margin="0,16,0,0" Padding="12,10" CornerRadius="6"
+                            Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
+                            Visibility="{Binding HasAntiCheat, Converter={StaticResource BoolToVisibility}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ui:SymbolIcon Symbol="Shield24" Foreground="{DynamicResource SystemFillColorCautionBrush}" VerticalAlignment="Top" />
+                            <TextBlock Grid.Column="1" Margin="8,0,0,0" Style="{StaticResource Body}" FontSize="13">
+                                <Run Text="{Binding AntiCheatList, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" tespit edildi. Bu bileşenlere hiçbir koşulda dokunulmaz." />
+                            </TextBlock>
+                        </Grid>
+                    </Border>
+
+                    <!-- Başlatınca yapılacaklar -->
+                    <TextBlock Style="{StaticResource GroupHeader}" Text="Başlatınca" />
+                    <ItemsControl ItemsSource="{Binding DataContext.PlannedActions, ElementName=Root}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="20" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ui:SymbolIcon Symbol="Checkmark24" FontSize="14" VerticalAlignment="Top" Margin="0,2,0,0"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding}" Style="{StaticResource Body}" FontSize="13" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Bilgiler -->
+                    <TextBlock Style="{StaticResource GroupHeader}" Text="Bilgiler" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" MinWidth="120" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                        </Grid.RowDefinitions>
+                        <Grid.Resources>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Body}">
+                                <Setter Property="FontSize" Value="13" />
+                                <Setter Property="Margin" Value="0,0,0,8" />
+                            </Style>
+                        </Grid.Resources>
+                        <TextBlock Grid.Row="0" Text="Anti-cheat" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding AntiCheatList}" />
+                        <TextBlock Grid.Row="1" Text="Hata raporlayıcı" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding HelperList}" />
+                        <TextBlock Grid.Row="2" Text="Ana exe" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ExecutableText}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="3" Text="Kurulum" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding InstallDirectory}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="4" Text="Yapılandırma" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding ConfigDirectoryText}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="5" Text="Başlatma" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding LaunchText}" TextWrapping="Wrap" />
+                    </Grid>
+                </StackPanel>
+            </ui:DynamicScrollViewer>
+        </Grid>
     </Grid>
 </Page>

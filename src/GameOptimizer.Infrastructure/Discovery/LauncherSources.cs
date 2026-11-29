@@ -85,7 +85,7 @@ internal sealed class SteamSource(IAppLogger log, string? steamPathOverride = nu
         return libraries;
     }
 
-    private static string? FindSteamPath()
+    internal static string? FindSteamPath()
     {
         using var user = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
         if (user?.GetValue("SteamPath") is string p && p.Length > 0) return Path.GetFullPath(p);

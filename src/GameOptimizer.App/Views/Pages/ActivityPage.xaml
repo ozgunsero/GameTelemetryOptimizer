@@ -7,9 +7,10 @@
       xmlns:vm="clr-namespace:GameOptimizer.App.ViewModels"
       mc:Ignorable="d"
       d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+      ScrollViewer.CanContentScroll="True"
       Title="Etkinlik">
 
-    <Grid Margin="28,16,28,16">
+    <Grid Margin="{StaticResource PagePadding}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -17,81 +18,83 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Margin="0,0,0,16">
-            <TextBlock Style="{StaticResource PageTitle}" Text="Etkinlik ve Geri Alma" />
+        <StackPanel Grid.Row="0" Margin="0,0,0,8">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Etkinlik ve geri alma" />
             <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" Text="{Binding StatusText}" />
         </StackPanel>
 
-        <!-- Hızlı işlemler -->
-        <Grid Grid.Row="1" Margin="0,0,0,12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="12" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+        <!-- ============ Geri alma ============ -->
+        <StackPanel Grid.Row="1">
+            <TextBlock Style="{StaticResource GroupHeader}" Text="Geri alma" />
 
-            <ui:Card Grid.Column="0" Padding="20" VerticalAlignment="Stretch">
-                <StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <ui:SymbolIcon Symbol="ArrowCounterclockwise24" Margin="0,0,8,0" />
-                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0" Text="Varsayılanlara geri dön" />
+            <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon ArrowCounterclockwise24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SettingTitle}" Text="Varsayılanlara dön" />
+                        <TextBlock Style="{StaticResource SettingDescription}"
+                                   Text="Servisler, görevler, yapılandırma dosyaları, ağ kuralları ve güç planı dahil tüm değişiklikleri yedekten geri alır." />
                     </StackPanel>
-                    <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,12"
-                               Text="Servisler, görevler, yapılandırma dosyaları, hosts/firewall kuralları ve güç planı dahil uygulamanın yaptığı tüm değişiklikleri yedekten geri alır." />
-                    <WrapPanel>
-                        <ui:Button Appearance="Danger" Content="Varsayılanlara Geri Dön" Icon="{ui:SymbolIcon ArrowUndo24}"
-                                   Command="{Binding RestoreAllCommand}" Margin="0,0,8,8" />
-                        <ui:Button Appearance="Caution" Content="Ağ Engellerini Kaldır (Acil)" Icon="{ui:SymbolIcon PlugDisconnected24}"
-                                   Command="{Binding EmergencyNetworkRestoreCommand}" Margin="0,0,8,8"
-                                   Visibility="{Binding Settings.AdvancedSectionVisibility}"
-                                   ToolTip="Online oyunda bağlantı hatası olursa: tüm hosts satırlarını ve firewall kurallarını anında kaldırır" />
-                    </WrapPanel>
-                </StackPanel>
-            </ui:Card>
+                </ui:CardControl.Header>
+                <ui:Button Appearance="Danger" Content="Tümünü geri al" Icon="{ui:SymbolIcon ArrowUndo24}" Command="{Binding RestoreAllCommand}" />
+            </ui:CardControl>
 
-            <ui:Card Grid.Column="2" Padding="20" VerticalAlignment="Stretch">
-                <StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <ui:SymbolIcon Symbol="Gauge24" Margin="0,0,8,0" />
-                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0" Text="{Binding General.StatusTitle}" />
+            <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon Gauge24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SettingTitle}" Text="{Binding General.StatusTitle}" />
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="{Binding General.StatusDetail}" />
                     </StackPanel>
-                    <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,12" Text="{Binding General.StatusDetail}" />
-                    <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,12"
-                               Text="Seçenekleri ve 'Genel Optimizasyonu Uygula' düğmesini soldaki Genel Optimizasyon sayfasında bulabilirsiniz." />
-                    <ui:Button Content="Genel Optimizasyonu Geri Al" Icon="{ui:SymbolIcon ArrowUndo24}"
-                               Command="{Binding General.RevertCommand}"
-                               Visibility="{Binding General.IsActive, Converter={StaticResource BoolToVisibility}}" />
-                </StackPanel>
-            </ui:Card>
-        </Grid>
+                </ui:CardControl.Header>
+                <ui:Button Content="Geri al" Icon="{ui:SymbolIcon ArrowUndo24}" Command="{Binding General.RevertCommand}"
+                           Visibility="{Binding General.IsActive, Converter={StaticResource BoolToVisibility}}" />
+            </ui:CardControl>
 
-        <!-- Geri alınmamış değişiklikler -->
-        <ui:Card Grid.Row="2" Padding="20" Margin="0,0,0,12">
-            <StackPanel>
-                <TextBlock Style="{StaticResource SectionTitle}" Text="Etkin değişiklikler" />
-                <TextBlock Style="{StaticResource Caption}" Text="Şu anda geri alınmamış değişiklik yok."
-                           Visibility="{Binding HasUnrestored, Converter={StaticResource InverseBoolToVisibility}}" />
-                <ItemsControl ItemsSource="{Binding UnrestoredSessions}"
-                              Visibility="{Binding HasUnrestored, Converter={StaticResource BoolToVisibility}}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel Orientation="Horizontal" Margin="0,3">
-                                <ui:SymbolIcon Symbol="History24" FontSize="14" Margin="0,0,8,0"
-                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                <TextBlock Text="{Binding}" Style="{StaticResource Body}" FontSize="13" />
-                            </StackPanel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
-        </ui:Card>
+            <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon PlugDisconnected24}"
+                            Visibility="{Binding Settings.AdvancedSectionVisibility}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SettingTitle}" Text="Ağ engellerini kaldır" />
+                        <TextBlock Style="{StaticResource SettingDescription}"
+                                   Text="Online oyunda bağlantı sorunu olursa: tüm hosts satırları ve firewall kuralları anında kaldırılır." />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:Button Appearance="Caution" Content="Kaldır" Icon="{ui:SymbolIcon PlugDisconnected24}"
+                           Command="{Binding EmergencyNetworkRestoreCommand}" />
+            </ui:CardControl>
+        </StackPanel>
 
-        <!-- Günlük -->
-        <ui:Card Grid.Row="3" Padding="20" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
-            <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionTitle}" Text="Günlük" />
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" MinHeight="120">
-                    <ItemsControl ItemsSource="{Binding LogLines}">
+        <!-- ============ Etkin değişiklikler ============ -->
+        <StackPanel Grid.Row="2">
+            <TextBlock Style="{StaticResource GroupHeader}" Text="Etkin değişiklikler" />
+            <Border CornerRadius="8" Padding="16,12" BorderThickness="1"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding HasUnrestored, Converter={StaticResource InverseBoolToVisibility}}">
+                        <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="16" Foreground="{DynamicResource SystemFillColorSuccessBrush}" />
+                        <TextBlock Style="{StaticResource Body}" Margin="8,0,0,0" Text="Geri alınmamış değişiklik yok. Sistem varsayılan durumunda." />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding UnrestoredSessions}"
+                                  Visibility="{Binding HasUnrestored, Converter={StaticResource BoolToVisibility}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,3">
+                                    <ui:SymbolIcon Symbol="History24" FontSize="14" Margin="0,0,8,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="{Binding}" Style="{StaticResource Body}" FontSize="13" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!-- ============ Günlük ============ -->
+        <DockPanel Grid.Row="3">
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource GroupHeader}" Text="Günlük" />
+            <Border CornerRadius="8" Padding="12,8" BorderThickness="1"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding LogLines}" AutomationProperties.Name="Uygulama günlüğü">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Margin="0,1"
@@ -100,7 +103,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ScrollViewer>
-            </DockPanel>
-        </ui:Card>
+            </Border>
+        </DockPanel>
     </Grid>
 </Page>

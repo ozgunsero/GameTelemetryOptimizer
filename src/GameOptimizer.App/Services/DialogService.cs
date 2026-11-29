@@ -24,6 +24,7 @@ public interface IDialogService
     Task ErrorAsync(string title, string message);
     string? PickExecutable(string? initialPath = null);
     string? PickFolder(string? initialPath = null);
+    string? PickImage();
     /// <summary>Pencerenin altında kısa süreli Fluent bildirimi (snackbar).</summary>
     void Notify(string title, string message, NotifyKind kind = NotifyKind.Info);
 }
@@ -75,6 +76,17 @@ public sealed class DialogService(ISnackbarService snackbar) : IDialogService
         var dlg = new OpenFolderDialog { Title = "Klasör seçin" };
         if (!string.IsNullOrEmpty(initialPath) && Directory.Exists(initialPath)) dlg.InitialDirectory = initialPath;
         return dlg.ShowDialog(Owner) == true ? dlg.FolderName : null;
+    }
+
+    public string? PickImage()
+    {
+        var dlg = new OpenFileDialog
+        {
+            Title = "Oyun görseli seçin",
+            Filter = "Resimler (*.png;*.jpg;*.jpeg;*.bmp;*.webp;*.ico)|*.png;*.jpg;*.jpeg;*.bmp;*.webp;*.ico",
+            CheckFileExists = true,
+        };
+        return dlg.ShowDialog(Owner) == true ? dlg.FileName : null;
     }
 
     public void Notify(string title, string message, NotifyKind kind = NotifyKind.Info)

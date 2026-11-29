@@ -130,6 +130,7 @@ public partial class App : System.Windows.Application
         s.AddSingleton<IProfileRepository, JsonProfileRepository>();
         s.AddSingleton<ITelemetryRuleRepository, JsonTelemetryRuleRepository>();
         s.AddSingleton<IGameLibraryScanner, GameLibraryScanner>();
+        s.AddSingleton<IGameArtworkProvider, GameArtworkProvider>();
 
         // Yedekleme: geri yükleyiciler tembel çözülür (tweaker'lar da IStateBackupManager'a bağımlı → döngü yok).
         s.AddSingleton<Func<IEnumerable<IStateRestorer>>>(sp => () => sp.GetServices<IStateRestorer>());

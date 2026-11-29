@@ -27,35 +27,37 @@
                 <ui:ImageIcon Source="pack://application:,,,/Assets/app-icon-32.png" Width="18" Height="18" />
             </ui:TitleBar.Icon>
             <ui:TitleBar.TrailingContent>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
-                    <!-- Aktif mod rozeti -->
-                    <Border Margin="0,0,8,0">
-                        <Border.Style>
-                            <Style TargetType="Border" BasedOn="{StaticResource Pill}">
-                                <Setter Property="Background" Value="{DynamicResource SystemFillColorSuccessBackgroundBrush}" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Settings.IsAdvancedModeEnabled}" Value="True">
-                                        <Setter Property="Background" Value="{DynamicResource SystemFillColorCautionBackgroundBrush}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
-                        <TextBlock Text="{Binding Settings.ModeDisplayName}" FontSize="12" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                    </Border>
-                    <Border Style="{StaticResource Pill}" Margin="0,0,8,0"
-                            Background="{DynamicResource SystemFillColorSuccessBackgroundBrush}"
-                            Visibility="{Binding General.IsActive, Converter={StaticResource BoolToVisibility}}">
-                        <TextBlock Text="Genel optimizasyon etkin" FontSize="12" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                    </Border>
-                    <Border Style="{StaticResource Pill}" Margin="0,0,8,0"
-                            Background="{DynamicResource SystemFillColorAttentionBrush}"
-                            Visibility="{Binding HasActiveGameSessions, Converter={StaticResource BoolToVisibility}}">
-                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}">
-                            <Run Text="Aktif oyun: " /><Run Text="{Binding ActiveGameCount, Mode=OneWay}" />
+                <!-- Durum şeridi: her öğe ikon + metin; renk yalnızca ikonda, anlam metinde -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,16,0"
+                                Visibility="{Binding HasActiveGameSessions, Converter={StaticResource BoolToVisibility}}">
+                        <ui:SymbolIcon Symbol="PlayCircle24" Filled="True" FontSize="14" Foreground="{DynamicResource SystemFillColorSuccessBrush}" />
+                        <TextBlock Style="{StaticResource StatusTagText}" Margin="6,0,0,0">
+                            <Run Text="{Binding ActiveGameCount, Mode=OneWay}" /><Run Text=" oyun izleniyor" />
                         </TextBlock>
-                    </Border>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,16,0"
+                                Visibility="{Binding General.IsActive, Converter={StaticResource BoolToVisibility}}">
+                        <ui:SymbolIcon Symbol="Gauge24" FontSize="14" Foreground="{DynamicResource SystemFillColorSuccessBrush}" />
+                        <TextBlock Style="{StaticResource StatusTagText}" Margin="6,0,0,0" Text="Genel optimizasyon etkin" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon FontSize="14">
+                            <ui:SymbolIcon.Style>
+                                <Style TargetType="ui:SymbolIcon">
+                                    <Setter Property="Symbol" Value="ShieldCheckmark24" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Settings.IsAdvancedModeEnabled}" Value="True">
+                                            <Setter Property="Symbol" Value="Warning24" />
+                                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:SymbolIcon.Style>
+                        </ui:SymbolIcon>
+                        <TextBlock Style="{StaticResource StatusTagText}" Margin="6,0,0,0" Text="{Binding Settings.ModeDisplayName}" />
+                    </StackPanel>
                 </StackPanel>
             </ui:TitleBar.TrailingContent>
         </ui:TitleBar>

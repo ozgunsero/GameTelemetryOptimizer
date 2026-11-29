@@ -7,62 +7,93 @@
       xmlns:vm="clr-namespace:GameOptimizer.App.ViewModels"
       mc:Ignorable="d"
       d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
+      ScrollViewer.CanContentScroll="True"
       Title="Ayarlar">
 
     <ui:DynamicScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="28,16,40,24" MaxWidth="980" HorizontalAlignment="Left">
-            <DockPanel Margin="0,0,0,16">
+        <StackPanel Margin="{StaticResource PagePadding}" MaxWidth="1000" HorizontalAlignment="Stretch">
+            <DockPanel Margin="0,0,0,8">
                 <ui:Button DockPanel.Dock="Right" Appearance="Primary" Content="Kaydet" Icon="{ui:SymbolIcon Save24}"
-                           Command="{Binding SaveCommand}" VerticalAlignment="Bottom" />
+                           Command="{Binding SaveCommand}" VerticalAlignment="Center" />
                 <TextBlock Style="{StaticResource PageTitle}" Text="Ayarlar" />
             </DockPanel>
 
-            <!-- ===== Genel ===== -->
-            <ui:Card Padding="20" Margin="0,0,0,12">
-                <StackPanel>
-                    <TextBlock Style="{StaticResource SectionTitle}" Text="Genel" />
-                    <ui:ToggleSwitch Margin="0,4" Content="Oyun algılandığında profilleri otomatik uygula" IsChecked="{Binding AutoApplyProfiles}" />
-                    <DockPanel Margin="0,8,0,0">
-                        <TextBlock Style="{StaticResource FieldLabel}" Width="330" Text="Süreç izleme aralığı (ms)" />
-                        <ui:TextBox Width="120" HorizontalAlignment="Left" Text="{Binding WatchIntervalMs}" />
-                    </DockPanel>
-                    <DockPanel Margin="0,8,0,0">
-                        <TextBlock Style="{StaticResource FieldLabel}" Width="330" Text="Oyun kapandıktan sonra geri alma gecikmesi (sn)" />
-                        <ui:TextBox Width="120" HorizontalAlignment="Left" Text="{Binding RestoreGraceSeconds}" />
-                    </DockPanel>
-                    <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,0"
-                               Text="Gecikme, launcher'ların oyunu kapatıp yeniden açması durumunda ayarların gereksiz yere geri alınmasını önler." />
-                </StackPanel>
-            </ui:Card>
-
-            <!-- ===== Mod ===== -->
-            <ui:Card Padding="20" Margin="0,0,0,12">
-                <StackPanel>
-                    <TextBlock Style="{StaticResource SectionTitle}" Text="Çalışma modu" />
-                    <ui:ToggleSwitch IsChecked="{Binding IsAdvancedModeEnabled, Mode=TwoWay}"
-                                     Content="Gelişmiş / Agresif Telemetri ve Sistem Optimizasyonlarını Aktive Et" />
-                    <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0"
-                               Text="Kapalıyken yalnızca Standart katman görünür ve çalışır. Açmak için uyarıyı onaylamanız gerekir; kapatıldığında gelişmiş değişikliklerin tümü geri alınır." />
-                    <ui:InfoBar Margin="0,12,0,0" IsOpen="True" IsClosable="False" Severity="Warning"
-                                Visibility="{Binding AdvancedSectionVisibility}"
-                                Title="Gelişmiş mod açık"
-                                Message="Online oyunlarda bağlantı sorunu yaşarsanız Etkinlik sayfasındaki 'Ağ Engellerini Kaldır (Acil)' düğmesini kullanın." />
-                </StackPanel>
-            </ui:Card>
-
-            <!-- ===== Gelişmiş: varsayılan olarak Collapsed ===== -->
-            <StackPanel Visibility="{Binding AdvancedSectionVisibility}">
-                <ui:Card Padding="20" Margin="0,0,0,12">
+            <!-- ============ Görünüm ============ -->
+            <TextBlock Style="{StaticResource GroupHeader}" Text="Görünüm" />
+            <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon Image24}">
+                <ui:CardControl.Header>
                     <StackPanel>
-                        <TextBlock Style="{StaticResource SectionTitle}" Text="Ağ filtreleme — onaylı analitik alan adları" />
-                        <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,8"
-                                   Text="Yalnızca işaretlediğiniz alan adları engellenir. Anti-cheat, Windows Update ve güvenlik alan adları eklense bile reddedilir." />
+                        <TextBlock Style="{StaticResource SettingTitle}" Text="Oyun görsellerini göster" />
+                        <TextBlock Style="{StaticResource SettingDescription}"
+                                   Text="Steam kütüphane kapakları ve logoları, yoksa oyunun exe ikonu. Yalnızca yerel dosyalar kullanılır." />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch Style="{StaticResource SettingToggle}" IsChecked="{Binding ShowGameArtwork}"
+                                 AutomationProperties.Name="Oyun görsellerini göster" />
+            </ui:CardControl>
+
+            <!-- ============ Otomasyon ============ -->
+            <TextBlock Style="{StaticResource GroupHeader}" Text="Otomasyon" />
+            <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon PlayCircle24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SettingTitle}" Text="Oyun algılandığında profili uygula" />
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="Profili olan bir oyun başladığında ayarlar kendiliğinden uygulanır." />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch Style="{StaticResource SettingToggle}" IsChecked="{Binding AutoApplyProfiles}"
+                                 AutomationProperties.Name="Oyun algılandığında profili uygula" />
+            </ui:CardControl>
+            <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon Clock24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SettingTitle}" Text="Süreç izleme aralığı" />
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="Milisaniye. Düşük değer daha hızlı algılar, biraz daha fazla işlemci kullanır." />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:TextBox Width="110" Text="{Binding WatchIntervalMs}" AutomationProperties.Name="Süreç izleme aralığı (ms)" />
+            </ui:CardControl>
+            <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon Timer24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SettingTitle}" Text="Geri alma gecikmesi" />
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="Saniye. Launcher oyunu kapatıp yeniden açarsa ayarlar gereksiz yere geri alınmaz." />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:TextBox Width="110" Text="{Binding RestoreGraceSeconds}" AutomationProperties.Name="Geri alma gecikmesi (sn)" />
+            </ui:CardControl>
+
+            <!-- ============ Çalışma modu ============ -->
+            <TextBlock Style="{StaticResource GroupHeader}" Text="Çalışma modu" />
+            <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon Warning24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SettingTitle}" Text="Gelişmiş / agresif optimizasyonlar" />
+                        <TextBlock Style="{StaticResource SettingDescription}"
+                                   Text=".ini yamaları, ağ filtreleme, ETW, öncelik ve güç planı. Açmak için onay gerekir; kapatınca hepsi geri alınır." />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch Style="{StaticResource SettingToggle}" IsChecked="{Binding IsAdvancedModeEnabled, Mode=TwoWay}"
+                                 AutomationProperties.Name="Gelişmiş ve agresif optimizasyonlar" />
+            </ui:CardControl>
+
+            <!-- ============ Gelişmiş: varsayılan olarak gizli ============ -->
+            <StackPanel Visibility="{Binding AdvancedSectionVisibility}">
+                <ui:CardExpander Style="{StaticResource SettingExpander}" Icon="{ui:SymbolIcon Globe24}">
+                    <ui:CardExpander.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SettingTitle}" Text="Engellenecek analitik alan adları" />
+                            <TextBlock Style="{StaticResource SettingDescription}"
+                                       Text="Yalnızca işaretlediğiniz alan adları engellenir. Anti-cheat ve Windows Update alan adları her zaman reddedilir." />
+                        </StackPanel>
+                    </ui:CardExpander.Header>
+                    <StackPanel>
                         <ItemsControl ItemsSource="{Binding DomainItems}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:SelectableItem}">
                                     <CheckBox IsChecked="{Binding IsSelected}" Margin="0,2">
                                         <StackPanel>
-                                            <TextBlock Text="{Binding Value}" FontFamily="Cascadia Mono, Consolas"
+                                            <TextBlock Text="{Binding Value}" FontFamily="Cascadia Mono, Consolas" FontSize="13"
                                                        Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                                             <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" />
                                         </StackPanel>
@@ -70,32 +101,41 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <DockPanel Margin="0,8,0,0">
-                            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Ekle" Icon="{ui:SymbolIcon Add24}"
-                                       Command="{Binding AddCustomDomainCommand}" />
-                            <ui:TextBox PlaceholderText="telemetry.ornekyayinci.com" Icon="{ui:SymbolIcon Globe24}"
-                                        Text="{Binding CustomDomain, UpdateSourceTrigger=PropertyChanged}" />
-                        </DockPanel>
                         <DockPanel Margin="0,12,0,0">
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Yöntem" />
-                            <ComboBox Width="160" HorizontalAlignment="Left" ItemsSource="{Binding BlockMethods}" SelectedItem="{Binding BlockMethod}" />
+                            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Ekle" Command="{Binding AddCustomDomainCommand}" />
+                            <ui:TextBox PlaceholderText="Alan adı ekle (ör. telemetry.ornek.com)"
+                                        Text="{Binding CustomDomain, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Alan adı ekle" />
                         </DockPanel>
-                        <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,0"
-                                   Text="HostsFile: alan adı bazlı (önerilen). Firewall: çözümlenen IP'leri engeller — CDN arkasındaki IP'ler başka servislerle paylaşılabilir." />
                     </StackPanel>
-                </ui:Card>
+                </ui:CardExpander>
 
-                <ui:Card Padding="20" Margin="0,0,0,12">
+                <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon LockShield24}">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SettingTitle}" Text="Engelleme yöntemi" />
+                            <TextBlock Style="{StaticResource SettingDescription}"
+                                       Text="HostsFile alan adı bazlıdır (önerilen). Firewall IP engeller; CDN IP'leri başka servislerle paylaşılabilir." />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ComboBox MinWidth="150" ItemsSource="{Binding BlockMethods}" SelectedItem="{Binding BlockMethod}"
+                              AutomationProperties.Name="Engelleme yöntemi" />
+                </ui:CardControl>
+
+                <ui:CardExpander Style="{StaticResource SettingExpander}" Icon="{ui:SymbolIcon Pulse24}">
+                    <ui:CardExpander.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SettingTitle}" Text="Durdurulacak ETW oturumları" />
+                            <TextBlock Style="{StaticResource SettingDescription}"
+                                       Text="Olay günlüğü, Defender ve güvenlik oturumları korumalıdır." />
+                        </StackPanel>
+                    </ui:CardExpander.Header>
                     <StackPanel>
-                        <TextBlock Style="{StaticResource SectionTitle}" Text="ETW — onaylı tanılama oturumları" />
-                        <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,8"
-                                   Text="Olay günlüğü, Defender ve güvenlik oturumları korumalıdır. Sahibi bilinmeyen oturumlar Windows yeniden başlatılana kadar geri gelmeyebilir." />
                         <ItemsControl ItemsSource="{Binding EtwItems}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:SelectableItem}">
                                     <CheckBox IsChecked="{Binding IsSelected}" Margin="0,2">
                                         <StackPanel>
-                                            <TextBlock Text="{Binding Value}" FontFamily="Cascadia Mono, Consolas"
+                                            <TextBlock Text="{Binding Value}" FontFamily="Cascadia Mono, Consolas" FontSize="13"
                                                        Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                                             <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" />
                                         </StackPanel>
@@ -103,18 +143,17 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <DockPanel Margin="0,8,0,0">
-                            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Ekle" Icon="{ui:SymbolIcon Add24}"
-                                       Command="{Binding AddCustomEtwSessionCommand}" />
-                            <ui:TextBox PlaceholderText="logman query -ets ile görülen oturum adı"
-                                        Text="{Binding CustomEtwSession, UpdateSourceTrigger=PropertyChanged}" />
+                        <DockPanel Margin="0,12,0,0">
+                            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Ekle" Command="{Binding AddCustomEtwSessionCommand}" />
+                            <ui:TextBox PlaceholderText="Oturum adı (logman query -ets)"
+                                        Text="{Binding CustomEtwSession, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="ETW oturumu ekle" />
                         </DockPanel>
                     </StackPanel>
-                </ui:Card>
+                </ui:CardExpander>
             </StackPanel>
 
-            <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0"
-                       Text="Sürüm, lisans ve veri klasörü bilgileri sol menünün altındaki Hakkında sayfasındadır." />
+            <TextBlock Style="{StaticResource Caption}" Margin="0,20,0,0"
+                       Text="Sürüm, lisanslar ve veri klasörü Hakkında sayfasındadır." />
         </StackPanel>
     </ui:DynamicScrollViewer>
 </Page>

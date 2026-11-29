@@ -65,7 +65,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     public Visibility AdvancedSectionVisibility => _isAdvancedModeEnabled ? Visibility.Visible : Visibility.Collapsed;
-    public string ModeDisplayName => _isAdvancedModeEnabled ? "GELİŞMİŞ MOD" : "Standart Mod";
+    public string ModeDisplayName => _isAdvancedModeEnabled ? "Gelişmiş mod" : "Standart mod";
 
     private async Task EnableAdvancedAsync()
     {
@@ -150,6 +150,19 @@ public sealed partial class SettingsViewModel : ObservableObject
     // ===================================================================== genel ayarlar
 
     [ObservableProperty] private bool _autoApplyProfiles;
+
+    /// <summary>Oyun görsellerini göster. Görsel bir tercih olduğu için anında uygulanır ve kaydedilir.</summary>
+    public bool ShowGameArtwork
+    {
+        get => _store.Current.ShowGameArtwork;
+        set
+        {
+            if (value == _store.Current.ShowGameArtwork) return;
+            _store.Current.ShowGameArtwork = value;
+            OnPropertyChanged();
+            _ = _store.SaveAsync();
+        }
+    }
     [ObservableProperty] private int _watchIntervalMs;
     [ObservableProperty] private int _restoreGraceSeconds;
 

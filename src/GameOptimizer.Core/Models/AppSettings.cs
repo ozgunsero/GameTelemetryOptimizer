@@ -11,6 +11,9 @@ public sealed class AppSettings
     public DateTimeOffset? AdvancedModeConsentAt { get; set; }
 
     public bool AutoApplyProfiles { get; set; } = true;
+
+    /// <summary>Kütüphanede oyun görsellerini (Steam kapakları, logolar, exe ikonları) göster.</summary>
+    public bool ShowGameArtwork { get; set; } = true;
     public int WatchIntervalMs { get; set; } = 2000;
 
     /// <summary>Oyun kapandıktan sonra geri almadan önce beklenecek süre (launcher yeniden başlatmalarına karşı).</summary>

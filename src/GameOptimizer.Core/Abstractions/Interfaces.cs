@@ -137,6 +137,18 @@ public sealed class GameProcessEventArgs(GameProfile profile, int processId, boo
     public bool IsFirst { get; } = isFirst;
 }
 
+/// <summary>Oyun görsellerini yerel launcher önbelleklerinden bulur ve kullanıcı görsellerini yönetir. Ağa erişmez.</summary>
+public interface IGameArtworkProvider
+{
+    GameArtwork Resolve(DiscoveredGame game);
+
+    /// <summary>Kullanıcının seçtiği resmi uygulamanın veri klasörüne kopyalar ve oyun için varsayılan yapar.</summary>
+    void SetCustom(string sourceId, string imagePath);
+
+    /// <summary>Elle seçilen görseli kaldırır; otomatik bulunan görsele dönülür.</summary>
+    void ClearCustom(string sourceId);
+}
+
 public interface IGameLibraryScanner
 {
     /// <summary>Steam, Epic, GOG ve Ubisoft kütüphanelerindeki kurulu oyunları bulur.</summary>

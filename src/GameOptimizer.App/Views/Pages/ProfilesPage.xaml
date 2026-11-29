@@ -8,205 +8,314 @@
       mc:Ignorable="d"
       d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
       x:Name="Root"
+      ScrollViewer.CanContentScroll="True"
       Title="Profiller">
 
-    <Grid Margin="28,16,28,16">
+    <Grid Margin="{StaticResource PagePadding}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="280" />
-            <ColumnDefinition Width="20" />
-            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="1*" MinWidth="240" MaxWidth="320" />
+            <ColumnDefinition Width="24" />
+            <ColumnDefinition Width="3*" />
         </Grid.ColumnDefinitions>
 
-        <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,16">
-            <TextBlock Style="{StaticResource PageTitle}" Text="Profiller" />
-            <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0"
-                       Text="Her oyun için hangi telemetri ve arka plan ayarlarının uygulanacağını belirleyin. Kütüphaneden başlatılan oyunlar için profil otomatik oluşturulur." />
-        </StackPanel>
-
-        <!-- Profil listesi -->
-        <DockPanel Grid.Row="1" Grid.Column="0">
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                <ui:Button Content="Yeni" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddProfileCommand}" />
-                <ui:Button Content="Kaydet" Icon="{ui:SymbolIcon Save24}" Margin="8,0,0,0" Appearance="Primary"
-                           Command="{Binding SaveProfilesCommand}" />
-                <ui:Button Icon="{ui:SymbolIcon Delete24}" Margin="8,0,0,0" ToolTip="Seçili profili sil"
-                           Command="{Binding RemoveProfileCommand}" />
+        <!-- Başlık -->
+        <DockPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,16">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+                <ui:Button Content="Yeni profil" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddProfileCommand}" />
+                <ui:Button Content="Kaydet" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Margin="8,0,0,0" Command="{Binding SaveProfilesCommand}" />
             </StackPanel>
-            <ui:ListView ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}">
-                <ui:ListView.ItemTemplate>
-                    <DataTemplate DataType="{x:Type vm:ProfileViewModel}">
-                        <StackPanel Margin="4,6">
-                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                            <TextBlock Text="{Binding ResolvedInstallRoot}" Style="{StaticResource Caption}"
-                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-                    </DataTemplate>
-                </ui:ListView.ItemTemplate>
-            </ui:ListView>
+            <StackPanel>
+                <TextBlock Style="{StaticResource PageTitle}" Text="Profiller" />
+                <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0"
+                           Text="Kütüphaneden başlatılan oyunlar için profil kendiliğinden oluşturulur." />
+            </StackPanel>
         </DockPanel>
 
-        <!-- Düzenleyici -->
-        <TextBlock Grid.Row="1" Grid.Column="2" Style="{StaticResource Caption}" Text="Düzenlemek için soldan bir profil seçin."
-                   Visibility="{Binding HasSelection, Converter={StaticResource InverseBoolToVisibility}}" />
+        <!-- Profil listesi -->
+        <Border Grid.Row="1" Grid.Column="0" CornerRadius="8" BorderThickness="1"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+            <Grid>
+                <ui:ListView ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" Padding="4"
+                             AutomationProperties.Name="Profil listesi">
+                    <ui:ListView.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:ProfileViewModel}">
+                            <StackPanel Margin="0,4">
+                                <TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                <TextBlock Text="{Binding ResolvedInstallRoot}" Style="{StaticResource Caption}"
+                                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ui:ListView.ItemTemplate>
+                </ui:ListView>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16"
+                            Visibility="{Binding HasSelection, Converter={StaticResource InverseBoolToVisibility}}">
+                    <TextBlock Style="{StaticResource Body}" HorizontalAlignment="Center" FontWeight="SemiBold" Text="Henüz profil yok" />
+                    <TextBlock Style="{StaticResource Caption}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,4,0,0"
+                               Text="Kütüphanede bir oyunu başlatın ya da Yeni profil ile ekleyin." />
+                </StackPanel>
+            </Grid>
+        </Border>
 
+        <!-- Düzenleyici -->
         <ui:DynamicScrollViewer Grid.Row="1" Grid.Column="2" VerticalScrollBarVisibility="Auto"
                                 DataContext="{Binding SelectedProfile}"
                                 Visibility="{Binding DataContext.HasSelection, ElementName=Root, Converter={StaticResource BoolToVisibility}}">
-            <StackPanel Margin="0,0,12,0">
-
-                <!-- ===== Oyun ===== -->
-                <ui:Card Margin="0,0,0,12" Padding="20">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource SectionTitle}" Text="Oyun" />
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="170" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
-                            </Grid.RowDefinitions>
-
-                            <TextBlock Grid.Row="0" Style="{StaticResource FieldLabel}" Text="Ad" />
-                            <ui:TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4"
-                                        Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
-
-                            <TextBlock Grid.Row="1" Style="{StaticResource FieldLabel}" Text="Oyun .exe" />
-                            <ui:TextBox Grid.Row="1" Grid.Column="1" Margin="0,4" Text="{Binding ExecutablePath, UpdateSourceTrigger=LostFocus}" />
-                            <ui:Button Grid.Row="1" Grid.Column="2" Margin="8,4,0,4" Icon="{ui:SymbolIcon FolderOpen24}" ToolTip="Gözat"
-                                       Command="{Binding DataContext.BrowseExecutableCommand, ElementName=Root}" />
-
-                            <TextBlock Grid.Row="2" Style="{StaticResource FieldLabel}" Text="Kurulum klasörü" />
-                            <ui:TextBox Grid.Row="2" Grid.Column="1" Margin="0,4" Text="{Binding InstallDirectory, UpdateSourceTrigger=LostFocus}" />
-                            <ui:Button Grid.Row="2" Grid.Column="2" Margin="8,4,0,4" Icon="{ui:SymbolIcon FolderOpen24}" ToolTip="Gözat"
-                                       Command="{Binding DataContext.BrowseInstallDirectoryCommand, ElementName=Root}" />
-
-                            <TextBlock Grid.Row="3" Style="{StaticResource FieldLabel}" Text="Yapılandırma klasörü" />
-                            <ui:TextBox Grid.Row="3" Grid.Column="1" Margin="0,4" Text="{Binding ConfigDirectory, UpdateSourceTrigger=LostFocus}"
-                                        PlaceholderText="Ör. %LOCALAPPDATA%\Oyun\Saved\Config\Windows" />
-                            <ui:Button Grid.Row="3" Grid.Column="2" Margin="8,4,0,4" Icon="{ui:SymbolIcon FolderOpen24}" ToolTip="Gözat"
-                                       Command="{Binding DataContext.BrowseConfigDirectoryCommand, ElementName=Root}" />
-
-                            <TextBlock Grid.Row="4" Style="{StaticResource FieldLabel}" Text="Launcher adresi" />
-                            <ui:TextBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4"
-                                        Text="{Binding LaunchUri, UpdateSourceTrigger=LostFocus}"
-                                        PlaceholderText="steam://rungameid/… (boşsa exe doğrudan başlatılır)" />
-                        </Grid>
-
-                        <ui:ToggleSwitch Margin="0,12,0,0" Content="Oyun algılandığında profili otomatik uygula" IsChecked="{Binding Model.AutoApply}" />
-                        <ui:ToggleSwitch Margin="0,8,0,0" Content="Kurulum klasöründeki tüm oyun süreçlerini izle (önerilir)"
-                                         IsChecked="{Binding Model.MatchByInstallDirectory}" />
-                        <ui:Button Margin="0,16,0,0" Appearance="Primary" Content="Optimize Et ve Başlat" Icon="{ui:SymbolIcon Rocket24}"
+            <StackPanel Margin="0,0,8,0">
+                <DockPanel Margin="0,0,0,4">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ui:Button Icon="{ui:SymbolIcon Delete24}" ToolTip="Profili sil" AutomationProperties.Name="Profili sil"
+                                   Command="{Binding DataContext.RemoveProfileCommand, ElementName=Root}" />
+                        <ui:Button Appearance="Primary" Margin="8,0,0,0" Content="Optimize et ve başlat" Icon="{ui:SymbolIcon Rocket24}"
                                    Command="{Binding DataContext.LaunchGameCommand, ElementName=Root}" />
                     </StackPanel>
-                </ui:Card>
+                    <TextBlock Style="{StaticResource Subtitle}" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+
+                <!-- ===== Oyun ===== -->
+                <TextBlock Style="{StaticResource GroupHeader}" Text="Oyun" />
+                <Border CornerRadius="8" Padding="16" BorderThickness="1"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" MinWidth="150" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Style="{StaticResource FieldLabel}" Text="Ad" />
+                        <ui:TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4"
+                                    Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Profil adı" />
+
+                        <TextBlock Grid.Row="1" Style="{StaticResource FieldLabel}" Text="Oyun .exe" />
+                        <ui:TextBox Grid.Row="1" Grid.Column="1" Margin="0,4" Text="{Binding ExecutablePath, UpdateSourceTrigger=LostFocus}"
+                                    AutomationProperties.Name="Oyun exe yolu" />
+                        <ui:Button Grid.Row="1" Grid.Column="2" Margin="8,4,0,4" Icon="{ui:SymbolIcon FolderOpen24}" ToolTip="Gözat"
+                                   AutomationProperties.Name="Oyun exe dosyasını seç"
+                                   Command="{Binding DataContext.BrowseExecutableCommand, ElementName=Root}" />
+
+                        <TextBlock Grid.Row="2" Style="{StaticResource FieldLabel}" Text="Kurulum klasörü" />
+                        <ui:TextBox Grid.Row="2" Grid.Column="1" Margin="0,4" Text="{Binding InstallDirectory, UpdateSourceTrigger=LostFocus}"
+                                    AutomationProperties.Name="Kurulum klasörü" />
+                        <ui:Button Grid.Row="2" Grid.Column="2" Margin="8,4,0,4" Icon="{ui:SymbolIcon FolderOpen24}" ToolTip="Gözat"
+                                   AutomationProperties.Name="Kurulum klasörünü seç"
+                                   Command="{Binding DataContext.BrowseInstallDirectoryCommand, ElementName=Root}" />
+
+                        <TextBlock Grid.Row="3" Style="{StaticResource FieldLabel}" Text="Yapılandırma klasörü" />
+                        <ui:TextBox Grid.Row="3" Grid.Column="1" Margin="0,4" Text="{Binding ConfigDirectory, UpdateSourceTrigger=LostFocus}"
+                                    PlaceholderText="%LOCALAPPDATA%\Oyun\Saved\Config\Windows" AutomationProperties.Name="Yapılandırma klasörü" />
+                        <ui:Button Grid.Row="3" Grid.Column="2" Margin="8,4,0,4" Icon="{ui:SymbolIcon FolderOpen24}" ToolTip="Gözat"
+                                   AutomationProperties.Name="Yapılandırma klasörünü seç"
+                                   Command="{Binding DataContext.BrowseConfigDirectoryCommand, ElementName=Root}" />
+
+                        <TextBlock Grid.Row="4" Style="{StaticResource FieldLabel}" Text="Launcher adresi" />
+                        <ui:TextBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4" Text="{Binding LaunchUri, UpdateSourceTrigger=LostFocus}"
+                                    PlaceholderText="steam://rungameid/… (boşsa exe doğrudan başlatılır)" AutomationProperties.Name="Launcher adresi" />
+                    </Grid>
+                </Border>
+
+                <ui:CardControl Style="{StaticResource SettingRow}" Margin="0,4,0,4" Icon="{ui:SymbolIcon PlayCircle24}">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SettingTitle}" Text="Oyun algılandığında uygula" />
+                            <TextBlock Style="{StaticResource SettingDescription}" Text="Oyun dışarıdan başlatılsa da profil uygulanır." />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:ToggleSwitch Style="{StaticResource SettingToggle}" IsChecked="{Binding Model.AutoApply}" AutomationProperties.Name="Oyun algılandığında uygula" />
+                </ui:CardControl>
+                <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon Folder24}">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SettingTitle}" Text="Kurulum klasöründeki süreçleri izle" />
+                            <TextBlock Style="{StaticResource SettingDescription}" Text="Önerilir: exe adı farklı olsa da oyun doğru algılanır." />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:ToggleSwitch Style="{StaticResource SettingToggle}" IsChecked="{Binding Model.MatchByInstallDirectory}"
+                                     AutomationProperties.Name="Kurulum klasöründeki süreçleri izle" />
+                </ui:CardControl>
 
                 <!-- ===== Standart katman ===== -->
-                <ui:Card Margin="0,0,0,12" Padding="20">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource SectionTitle}" Text="Standart katman" />
-                        <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,8"
-                                   Text="Güvenli ve oyun kararlılığını bozmayan ayarlar. Oyun kapanınca hepsi geri alınır." />
-                        <ui:ToggleSwitch Margin="0,4" Content="Windows tanılama servislerini durdur (DiagTrack, dmwappushservice)"
-                                         IsChecked="{Binding Model.StopTelemetryServices}" />
-                        <ui:ToggleSwitch Margin="0,4" Content="CEIP / uyumluluk telemetrisi görevlerini devre dışı bırak"
-                                         IsChecked="{Binding Model.DisableCeipTasks}" />
-
-                        <Grid Margin="0,16,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="16" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="Hata / telemetri gönderen yardımcılar" />
-                                <TextBlock Style="{StaticResource Caption}" Margin="0,2,0,6"
-                                           Text="Satır başına bir exe. Yalnızca oyun klasörü altındakiler ele alınır; anti-cheat her zaman reddedilir." />
-                                <ui:TextBox Text="{Binding HelperProcessesText, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True"
-                                            TextWrapping="NoWrap" Height="96" VerticalContentAlignment="Top" />
-                                <DockPanel Margin="0,6,0,0">
-                                    <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Ekle"
-                                               Command="{Binding DataContext.AddSuggestedHelperCommand, ElementName=Root}" />
-                                    <ComboBox ItemsSource="{Binding DataContext.SuggestedHelpers, ElementName=Root}"
-                                              SelectedItem="{Binding DataContext.SelectedSuggestedHelper, ElementName=Root}" />
-                                </DockPanel>
-                                <DockPanel Margin="0,6,0,0">
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="Politika" />
-                                    <ComboBox ItemsSource="{Binding HelperPolicies}" SelectedItem="{Binding Model.HelperPolicy}" />
-                                </DockPanel>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="Oyun süresince kapatılacak uygulamalar" />
-                                <TextBlock Style="{StaticResource Caption}" Margin="0,2,0,6" Text="Önce nazikçe kapatılır, 4 sn sonra sonlandırılır." />
-                                <ui:TextBox Text="{Binding BackgroundProcessesText, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True"
-                                            TextWrapping="NoWrap" Height="96" VerticalContentAlignment="Top" />
-                                <DockPanel Margin="0,6,0,0">
-                                    <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Ekle"
-                                               Command="{Binding DataContext.AddSuggestedBackgroundCommand, ElementName=Root}" />
-                                    <ComboBox ItemsSource="{Binding DataContext.SuggestedBackground, ElementName=Root}"
-                                              SelectedItem="{Binding DataContext.SelectedSuggestedBackground, ElementName=Root}" />
-                                </DockPanel>
-                                <ui:ToggleSwitch Margin="0,8,0,0" Content="Oyun kapanınca yeniden aç"
-                                                 IsChecked="{Binding Model.RelaunchBackgroundProcesses}" />
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
-                </ui:Card>
-
-                <!-- ===== Gelişmiş katman: yalnızca Gelişmiş Mod açıkken ===== -->
-                <ui:Card Margin="0,0,0,12" Padding="20"
-                         Visibility="{Binding DataContext.Settings.AdvancedSectionVisibility, ElementName=Root}">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <ui:SymbolIcon Symbol="Warning24" Foreground="{DynamicResource SystemFillColorCautionBrush}" Margin="0,0,8,0" />
-                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0" Text="Gelişmiş katman" />
+                <TextBlock Style="{StaticResource GroupHeader}" Text="Oyun süresince" />
+                <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon DataUsage24}">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SettingTitle}" Text="Tanılama servislerini durdur" />
+                            <TextBlock Style="{StaticResource SettingDescription}" Text="DiagTrack ve dmwappushservice" />
                         </StackPanel>
-
-                        <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="Yapılandırma (.ini / .cfg / .json) telemetri bayrakları" />
-                        <ui:ToggleSwitch Margin="0,6" Content="Bilinen telemetri bayraklarını yedek alarak kapat"
-                                         IsChecked="{Binding Model.Advanced.PatchConfigTelemetryFlags}" />
-                        <DockPanel Margin="0,4">
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Kural setleri" />
-                            <ui:TextBox Text="{Binding RuleSetIdsText, UpdateSourceTrigger=LostFocus}" PlaceholderText="unreal-engine, custom" />
-                        </DockPanel>
-                        <ui:ToggleSwitch Margin="0,6" Content="Oyun kapanınca orijinal yapılandırmayı geri yükle"
-                                         IsChecked="{Binding Model.Advanced.RestoreConfigsOnGameExit}" />
-                        <ui:ToggleSwitch Margin="0,6" Content="Yamalanan dosyayı salt-okunur yap"
-                                         IsChecked="{Binding Model.Advanced.MakePatchedConfigsReadOnly}" />
-                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                            <ui:Button Content="Önizle ve Uygula" Icon="{ui:SymbolIcon DocumentSearch24}"
-                                       Command="{Binding DataContext.PreviewConfigPatchCommand, ElementName=Root}" />
-                            <ui:Button Margin="8,0,0,0" Content="Orijinal dosyaları geri yükle" Icon="{ui:SymbolIcon ArrowUndo24}"
-                                       Command="{Binding DataContext.RestoreProfileConfigsCommand, ElementName=Root}" />
+                    </ui:CardControl.Header>
+                    <ui:ToggleSwitch Style="{StaticResource SettingToggle}" IsChecked="{Binding Model.StopTelemetryServices}"
+                                     AutomationProperties.Name="Tanılama servislerini durdur" />
+                </ui:CardControl>
+                <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon Timer24}">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SettingTitle}" Text="Telemetri görevlerini kapat" />
+                            <TextBlock Style="{StaticResource SettingDescription}" Text="CEIP ve uyumluluk telemetrisi zamanlanmış görevleri" />
                         </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:ToggleSwitch Style="{StaticResource SettingToggle}" IsChecked="{Binding Model.DisableCeipTasks}"
+                                     AutomationProperties.Name="Telemetri görevlerini kapat" />
+                </ui:CardControl>
 
-                        <Separator Margin="0,16" />
-                        <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="Ağ filtreleme ve derin optimizasyon" />
-                        <ui:ToggleSwitch Margin="0,6" Content="Ayarlar'da onaylanan analitik alan adlarını engelle"
-                                         IsChecked="{Binding Model.Advanced.BlockAnalyticsDomains}" />
-                        <ui:ToggleSwitch Margin="0,6" Content="Onaylı ETW tanılama oturumlarını durdur"
-                                         IsChecked="{Binding Model.Advanced.StopEtwSessions}" />
-                        <ui:ToggleSwitch Margin="0,6" Content="Oyun sürecine Yüksek öncelik ata" IsChecked="{Binding Model.Advanced.SetHighPriority}" />
-                        <ui:ToggleSwitch Margin="0,6" Content="Yüksek Performans güç planına geç"
-                                         IsChecked="{Binding Model.Advanced.SwitchToHighPerformancePlan}" />
-                        <DockPanel Margin="0,6">
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="CPU affinity" />
-                            <ui:TextBox DockPanel.Dock="Right" Width="150" Margin="8,0,0,0" PlaceholderText="Custom: 0xFFFE"
-                                        Text="{Binding CustomAffinityMaskHex, UpdateSourceTrigger=LostFocus}" />
-                            <ComboBox ItemsSource="{Binding AffinityModes}" SelectedItem="{Binding Model.Advanced.Affinity}" />
-                        </DockPanel>
-                        <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0"
-                                   Text="Anti-cheat korumalı oyunlar öncelik/affinity değişikliğini reddedebilir; bu durumda değişiklik zorlanmaz." />
+                <ui:CardExpander Style="{StaticResource SettingExpander}" Icon="{ui:SymbolIcon Bug24}">
+                    <ui:CardExpander.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SettingTitle}" Text="Hata ve telemetri gönderen yardımcılar" />
+                            <TextBlock Style="{StaticResource SettingDescription}"
+                                       Text="Yalnızca oyun klasörü altındakiler ele alınır; anti-cheat her zaman reddedilir." />
+                        </StackPanel>
+                    </ui:CardExpander.Header>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" MaxWidth="300" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBox Text="{Binding HelperProcessesText, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True"
+                                    TextWrapping="NoWrap" Height="96" VerticalContentAlignment="Top" PlaceholderText="CrashReportClient.exe"
+                                    AutomationProperties.Name="Yardımcı süreçler" />
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Ne yapılsın" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding HelperPolicies}" SelectedItem="{Binding Model.HelperPolicy}" AutomationProperties.Name="Yardımcı süreç politikası" />
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Önerilerden ekle" Margin="0,12,0,4" />
+                            <DockPanel>
+                                <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Ekle" Command="{Binding DataContext.AddSuggestedHelperCommand, ElementName=Root}" />
+                                <ComboBox ItemsSource="{Binding DataContext.SuggestedHelpers, ElementName=Root}"
+                                          SelectedItem="{Binding DataContext.SelectedSuggestedHelper, ElementName=Root}" AutomationProperties.Name="Önerilen yardımcı" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Grid>
+                </ui:CardExpander>
+
+                <ui:CardExpander Style="{StaticResource SettingExpander}" Icon="{ui:SymbolIcon Apps24}">
+                    <ui:CardExpander.Header>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SettingTitle}" Text="Kapatılacak arka plan uygulamaları" />
+                            <TextBlock Style="{StaticResource SettingDescription}" Text="Önce nazikçe kapatılır, 4 saniye sonra sonlandırılır." />
+                        </StackPanel>
+                    </ui:CardExpander.Header>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" MaxWidth="300" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBox Text="{Binding BackgroundProcessesText, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True"
+                                    TextWrapping="NoWrap" Height="96" VerticalContentAlignment="Top" PlaceholderText="OneDrive.exe"
+                                    AutomationProperties.Name="Kapatılacak uygulamalar" />
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Önerilerden ekle" Margin="0,0,0,4" />
+                            <DockPanel>
+                                <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Ekle" Command="{Binding DataContext.AddSuggestedBackgroundCommand, ElementName=Root}" />
+                                <ComboBox ItemsSource="{Binding DataContext.SuggestedBackground, ElementName=Root}"
+                                          SelectedItem="{Binding DataContext.SelectedSuggestedBackground, ElementName=Root}" AutomationProperties.Name="Önerilen uygulama" />
+                            </DockPanel>
+                            <CheckBox Margin="0,12,0,0" Content="Oyun kapanınca yeniden aç" IsChecked="{Binding Model.RelaunchBackgroundProcesses}" />
+                        </StackPanel>
+                    </Grid>
+                </ui:CardExpander>
+
+                <!-- ===== Gelişmiş: yalnızca Gelişmiş Mod açıkken ===== -->
+                <StackPanel Visibility="{Binding DataContext.Settings.AdvancedSectionVisibility, ElementName=Root}">
+                    <StackPanel Orientation="Horizontal" Margin="0,24,0,8">
+                        <ui:SymbolIcon Symbol="Warning24" FontSize="16" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                        <TextBlock Style="{StaticResource GroupHeader}" Margin="8,0,0,0" Text="Gelişmiş" />
                     </StackPanel>
-                </ui:Card>
+
+                    <ui:CardExpander Style="{StaticResource SettingExpander}" Icon="{ui:SymbolIcon DocumentBulletList24}">
+                        <ui:CardExpander.Header>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource SettingTitle}" Text=".ini / .cfg telemetri bayrakları" />
+                                    <TextBlock Style="{StaticResource SettingDescription}" Text="Bilinen bayraklar yedek alınarak kapatılır." />
+                                </StackPanel>
+                                <ui:ToggleSwitch Grid.Column="1" Style="{StaticResource SettingToggle}" IsChecked="{Binding Model.Advanced.PatchConfigTelemetryFlags}"
+                                                 AutomationProperties.Name="Telemetri bayraklarını kapat" />
+                            </Grid>
+                        </ui:CardExpander.Header>
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Kural setleri" />
+                                <ui:TextBox Text="{Binding RuleSetIdsText, UpdateSourceTrigger=LostFocus}" PlaceholderText="unreal-engine, custom"
+                                            AutomationProperties.Name="Kural setleri" />
+                            </DockPanel>
+                            <CheckBox Content="Oyun kapanınca orijinal dosyayı geri yükle" IsChecked="{Binding Model.Advanced.RestoreConfigsOnGameExit}" />
+                            <CheckBox Content="Yamalanan dosyayı salt okunur yap" Margin="0,4,0,0" IsChecked="{Binding Model.Advanced.MakePatchedConfigsReadOnly}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <ui:Button Content="Önizle ve uygula" Icon="{ui:SymbolIcon DocumentSearch24}"
+                                           Command="{Binding DataContext.PreviewConfigPatchCommand, ElementName=Root}" />
+                                <ui:Button Margin="8,0,0,0" Content="Orijinallere dön" Icon="{ui:SymbolIcon ArrowUndo24}"
+                                           Command="{Binding DataContext.RestoreProfileConfigsCommand, ElementName=Root}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ui:CardExpander>
+
+                    <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon Globe24}">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SettingTitle}" Text="Analitik alan adlarını engelle" />
+                                <TextBlock Style="{StaticResource SettingDescription}" Text="Ayarlar'da onaylanan liste kullanılır." />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <ui:ToggleSwitch Style="{StaticResource SettingToggle}" IsChecked="{Binding Model.Advanced.BlockAnalyticsDomains}"
+                                         AutomationProperties.Name="Analitik alan adlarını engelle" />
+                    </ui:CardControl>
+                    <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon Pulse24}">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SettingTitle}" Text="ETW oturumlarını durdur" />
+                                <TextBlock Style="{StaticResource SettingDescription}" Text="Ayarlar'da onaylanan oturumlar." />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <ui:ToggleSwitch Style="{StaticResource SettingToggle}" IsChecked="{Binding Model.Advanced.StopEtwSessions}"
+                                         AutomationProperties.Name="ETW oturumlarını durdur" />
+                    </ui:CardControl>
+                    <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon Flash24}">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SettingTitle}" Text="Yüksek Performans güç planı" />
+                                <TextBlock Style="{StaticResource SettingDescription}" Text="Oyun kapanınca önceki plana dönülür." />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <ui:ToggleSwitch Style="{StaticResource SettingToggle}" IsChecked="{Binding Model.Advanced.SwitchToHighPerformancePlan}"
+                                         AutomationProperties.Name="Yüksek Performans güç planı" />
+                    </ui:CardControl>
+                    <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon Gauge24}">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SettingTitle}" Text="Oyun sürecine yüksek öncelik" />
+                                <TextBlock Style="{StaticResource SettingDescription}" Text="Anti-cheat korumalı oyunlar reddedebilir; zorlanmaz." />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <ui:ToggleSwitch Style="{StaticResource SettingToggle}" IsChecked="{Binding Model.Advanced.SetHighPriority}"
+                                         AutomationProperties.Name="Oyun sürecine yüksek öncelik" />
+                    </ui:CardControl>
+                    <ui:CardControl Style="{StaticResource SettingRow}" Icon="{ui:SymbolIcon Desktop24}">
+                        <ui:CardControl.Header>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SettingTitle}" Text="CPU affinity" />
+                                <TextBlock Style="{StaticResource SettingDescription}" Text="Custom için onaltılık maske (ör. 0xFFFE)." />
+                            </StackPanel>
+                        </ui:CardControl.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:TextBox Width="110" Margin="0,0,8,0" PlaceholderText="0xFFFE" Text="{Binding CustomAffinityMaskHex, UpdateSourceTrigger=LostFocus}"
+                                        AutomationProperties.Name="Affinity maskesi" />
+                            <ComboBox MinWidth="140" ItemsSource="{Binding AffinityModes}" SelectedItem="{Binding Model.Advanced.Affinity}"
+                                      AutomationProperties.Name="Affinity modu" />
+                        </StackPanel>
+                    </ui:CardControl>
+                </StackPanel>
             </StackPanel>
         </ui:DynamicScrollViewer>
     </Grid>

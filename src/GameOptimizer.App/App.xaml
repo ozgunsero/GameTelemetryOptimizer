@@ -16,16 +16,40 @@
             <svc:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
             <svc:EmptyToCollapsedConverter x:Key="EmptyToCollapsed" />
 
-            <!-- Tipografi (Windows 11 tip rampası) -->
+            <!--
+              Tasarım dili: Windows 11 Ayarlar uygulamasına yakın, işlevsel ve sade.
+              Renkler yalnızca WPF-UI tema kaynaklarından gelir (açık/koyu/yüksek kontrast uyumlu);
+              vurgu rengi tek bir birincil eylem için kullanılır. Aralık ritmi 4/8 px.
+            -->
+
+            <!-- Sayfa kökü: tüm sayfalarda aynı kenar boşluğu -->
+            <Thickness x:Key="PagePadding">32,20,32,24</Thickness>
+
+            <!-- Tip ölçeği (Windows 11: Title 28 / Subtitle 20 / BodyStrong 14 / Body 14 / Caption 12) -->
             <Style x:Key="PageTitle" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="28" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
             </Style>
-            <Style x:Key="SectionTitle" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="16" />
+            <Style x:Key="Subtitle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="20" />
                 <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            </Style>
+            <!-- Ayar grubu başlığı (Windows Ayarlar'daki "Body Strong" grup etiketi) -->
+            <Style x:Key="GroupHeader" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Margin" Value="0,24,0,8" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            </Style>
+            <Style x:Key="SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource GroupHeader}">
                 <Setter Property="Margin" Value="0,0,0,8" />
+            </Style>
+            <Style x:Key="Body" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="TextWrapping" Value="Wrap" />
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
             </Style>
             <Style x:Key="Caption" TargetType="TextBlock">
@@ -33,23 +57,56 @@
                 <Setter Property="TextWrapping" Value="Wrap" />
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
             </Style>
-            <Style x:Key="Body" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="14" />
-                <Setter Property="TextWrapping" Value="Wrap" />
-                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
-            </Style>
             <Style x:Key="FieldLabel" TargetType="TextBlock">
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="Margin" Value="0,0,12,0" />
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
             </Style>
 
-            <!-- Küçük durum rozeti -->
-            <Style x:Key="Pill" TargetType="Border">
-                <Setter Property="CornerRadius" Value="10" />
-                <Setter Property="Padding" Value="8,2" />
-                <Setter Property="Margin" Value="0,0,6,6" />
+            <!-- Ayar satırı: ikon | başlık + açıklama | denetim (sağda). Satırlar arası 4 px. -->
+            <Style x:Key="SettingRow" TargetType="ui:CardControl" BasedOn="{StaticResource {x:Type ui:CardControl}}">
+                <Setter Property="Margin" Value="0,0,0,4" />
+                <Setter Property="Padding" Value="16,12" />
             </Style>
+            <Style x:Key="SettingExpander" TargetType="ui:CardExpander" BasedOn="{StaticResource {x:Type ui:CardExpander}}">
+                <Setter Property="Margin" Value="0,0,0,4" />
+            </Style>
+            <Style x:Key="SettingTitle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            </Style>
+            <Style x:Key="SettingDescription" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Margin" Value="0,2,0,0" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            </Style>
+
+            <!-- Ayar satırındaki anahtar: Windows Ayarlar'daki gibi "Açık / Kapalı" metniyle -->
+            <Style x:Key="SettingToggle" TargetType="ui:ToggleSwitch" BasedOn="{StaticResource {x:Type ui:ToggleSwitch}}">
+                <Setter Property="OnContent" Value="Açık" />
+                <Setter Property="OffContent" Value="Kapalı" />
+                <Setter Property="MinWidth" Value="96" />
+                <Setter Property="Margin" Value="16,0,0,0" />
+            </Style>
+
+            <!-- Durum etiketi: her zaman ikon + metin (renk tek başına anlam taşımaz) -->
+            <Style x:Key="StatusTag" TargetType="Border">
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Padding" Value="6,2" />
+                <Setter Property="Margin" Value="0,0,6,0" />
+                <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+            </Style>
+            <Style x:Key="StatusTagText" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            </Style>
+            <!-- Geriye dönük uyumluluk (Hakkında sayfasındaki lisans etiketi) -->
+            <Style x:Key="Pill" TargetType="Border" BasedOn="{StaticResource StatusTag}" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

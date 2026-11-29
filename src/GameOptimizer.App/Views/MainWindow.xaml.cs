@@ -21,9 +21,10 @@ public partial class MainWindow : FluentWindow
         _viewModel = viewModel;
         DataContext = viewModel;
 
-        ApplySystemTheme();
+        var forcedTheme = PreviewThemeOverride();
+        ApplySystemTheme(forcedTheme);
         InitializeComponent();
-        if (App.IsUiPreview) AppTitleBar.Title += "  —  Arayüz önizleme (yönetici değil, sistem değişikliği yapılmaz)";
+        if (App.IsUiPreview) AppTitleBar.Title += "  —  önizleme";
 
         RootNavigation.SetPageProviderService(pageProvider);
         navigation.SetNavigationControl(RootNavigation);
@@ -32,13 +33,30 @@ public partial class MainWindow : FluentWindow
         Loaded += (_, _) =>
         {
             // Windows açık/koyu tema ve vurgu rengi değişikliklerini canlı izle (Windows 10'da Mica yerine düz arka plan).
-            SystemThemeWatcher.Watch(this, WindowBackdropType.Mica, true);
+            if (forcedTheme is null) SystemThemeWatcher.Watch(this, WindowBackdropType.Mica, true);
             RootNavigation.Navigate(typeof(LibraryPage));
         };
     }
 
-    private static void ApplySystemTheme()
+    /// <summary>Yalnızca DEBUG önizlemesinde: GTO_UI_THEME=light|dark ile iki temayı da test edebilmek için.</summary>
+    private static ApplicationTheme? PreviewThemeOverride()
     {
+        if (!App.IsUiPreview) return null;
+        return Environment.GetEnvironmentVariable("GTO_UI_THEME")?.ToLowerInvariant() switch
+        {
+            "light" => ApplicationTheme.Light,
+            "dark" => ApplicationTheme.Dark,
+            _ => null,
+        };
+    }
+
+    private static void ApplySystemTheme(ApplicationTheme? forced)
+    {
+        if (forced is { } f)
+        {
+            ApplicationThemeManager.Apply(f, WindowBackdropType.Mica, true);
+            return;
+        }
         var theme = ApplicationThemeManager.GetSystemTheme() switch
         {
             SystemTheme.Light or SystemTheme.Sunrise or SystemTheme.Flow or SystemTheme.HCWhite => ApplicationTheme.Light,
