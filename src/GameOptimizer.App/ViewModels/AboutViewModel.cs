@@ -79,18 +79,12 @@ public sealed partial class AboutViewModel
         Process.Start(psi)?.Dispose();
     }
 
+    /// <summary>Lisans metnini exe'ye gömülü kaynaktan okur (tek dosyalık dağıtımda da çalışır).</summary>
     private static string ReadText(string fileName)
     {
-        var path = Path.Combine(BaseDir, fileName);
-        try
-        {
-            return File.Exists(path)
-                ? File.ReadAllText(path)
-                : $"{fileName} bulunamadı. Lisans metni depo kökünde ve dağıtım paketinde yer alır.";
-        }
-        catch (IOException ex)
-        {
-            return $"{fileName} okunamadı: {ex.Message}";
-        }
+        using var stream = typeof(AboutViewModel).Assembly.GetManifestResourceStream("Licenses." + fileName);
+        if (stream is null) return $"{fileName} uygulamaya gömülü bulunamadı. Lisans metni depo kökünde yer alır.";
+        using var reader = new StreamReader(stream, System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        return reader.ReadToEnd();
     }
 }

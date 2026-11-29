@@ -32,11 +32,14 @@
     <None Include="Assets\app-icon-512.png" />
   </ItemGroup>
 
-  <!-- Lisans dosyaları: hem çıktıya/dağıtıma kopyalanır hem de Hakkında sayfasında gösterilir. -->
+  <!--
+    Lisans dosyaları exe'nin İÇİNE gömülür (tek dosyalık dağıtımda yanında ayrı dosya gerekmez);
+    Hakkında sayfası bunları kaynaklardan okur.
+  -->
   <ItemGroup>
-    <Content Include="..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\NOTICE" Link="NOTICE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="..\..\LICENSE" LogicalName="Licenses.LICENSE.txt" />
+    <EmbeddedResource Include="..\..\NOTICE" LogicalName="Licenses.NOTICE.txt" />
+    <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.txt" LogicalName="Licenses.THIRD-PARTY-NOTICES.txt" />
   </ItemGroup>
 
   <ItemGroup>
